@@ -1,2 +1,5 @@
 abort
+_Z24ResolvePath_nid_no_patchB5cxx11PKc
+_Z29ResolvePathError_nid_no_patchPKcRNSt10filesystem7__cxx114pathEb
+_Z40ResolvePathOrRelinkedModule_nid_no_patchB5cxx11PKc
 
