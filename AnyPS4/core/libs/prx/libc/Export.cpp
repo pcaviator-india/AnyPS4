@@ -1969,3 +1969,2015 @@ int APS5_VABI unknown_WslcK1FQcGI_stub() {
     }
 
 }
+
+// ===== Auto-generated: unresolved NIDs from Limbo.PS4-PRELUDE =====
+APS5_EXPORT("+BzXYkqYeLE", unknown__PLUS_BzXYkqYeLE_stub);
+int APS5_VABI unknown__PLUS_BzXYkqYeLE_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadSetspecific");
+    return 0;
+}
+
+APS5_EXPORT("+P6FRGH4LfA", memmove_nid_postfix);
+APS5_EXPORT("+RhzSuuXwxo", unknown__PLUS_RhzSuuXwxo_stub);
+int APS5_VABI unknown__PLUS_RhzSuuXwxo_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTusSetDataVUser");
+    return 0;
+}
+
+APS5_EXPORT("+anuSx2avHQ", unknown__PLUS_anuSx2avHQ_stub);
+int APS5_VABI unknown__PLUS_anuSx2avHQ_stub(void) {
+    NotImplemented_nid_no_patch("sceNpInGameMessageDeleteHandle");
+    return 0;
+}
+
+APS5_EXPORT("+r3rMFwItV4", unknown__PLUS_r3rMFwItV4_stub);
+int APS5_VABI unknown__PLUS_r3rMFwItV4_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelPread");
+    return 0;
+}
+
+APS5_EXPORT("-2IRUCO--PM", unknown__MINUS_2IRUCO_MINUS__MINUS_PM_stub);
+int APS5_VABI unknown__MINUS_2IRUCO_MINUS__MINUS_PM_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelReadTsc");
+    return 0;
+}
+
+APS5_EXPORT("-6srIGbLTIU", unknown__MINUS_6srIGbLTIU_stub);
+int APS5_VABI unknown__MINUS_6srIGbLTIU_stub(void) {
+    NotImplemented_nid_no_patch("scePngDecQueryMemorySize");
+    return 0;
+}
+
+APS5_EXPORT("-Bl9-SZ2noc", unknown__MINUS_Bl9_MINUS_SZ2noc_stub);
+int APS5_VABI unknown__MINUS_Bl9_MINUS_SZ2noc_stub(void) {
+    NotImplemented_nid_no_patch("_ZNSt6_WinitC1Ev");
+    return 0;
+}
+
+APS5_EXPORT("-L+-8F0+gBc", unknown__MINUS_L_PLUS__MINUS_8F0_PLUS_gBc_stub);
+int APS5_VABI unknown__MINUS_L_PLUS__MINUS_8F0_PLUS_gBc_stub(void) {
+    NotImplemented_nid_no_patch("_ZTVSt13runtime_error");
+    return 0;
+}
+
+APS5_EXPORT("-LFO7jhD5CE", unknown__MINUS_LFO7jhD5CE_stub);
+int APS5_VABI unknown__MINUS_LFO7jhD5CE_stub(void) {
+    NotImplemented_nid_no_patch("ungetc");
+    return 0;
+}
+
+APS5_EXPORT("-SUR+UoLS6c", unknown__MINUS_SUR_PLUS_UoLS6c_stub);
+int APS5_VABI unknown__MINUS_SUR_PLUS_UoLS6c_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTssGetData");
+    return 0;
+}
+
+APS5_EXPORT("-Wreprtu0Qs", unknown__MINUS_Wreprtu0Qs_stub);
+int APS5_VABI unknown__MINUS_Wreprtu0Qs_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadAttrSetdetachstate");
+    return 0;
+}
+
+APS5_EXPORT("0K1yQ6Lv-Yc", unknown_0K1yQ6Lv_MINUS_Yc_stub);
+int APS5_VABI unknown_0K1yQ6Lv_MINUS_Yc_stub(void) {
+    NotImplemented_nid_no_patch("sceSslTerm");
+    return 0;
+}
+
+APS5_EXPORT("0UvTFeomAUM", unknown_0UvTFeomAUM_stub);
+int APS5_VABI unknown_0UvTFeomAUM_stub(void) {
+    NotImplemented_nid_no_patch("sceNpSignalingActivateConnection");
+    return 0;
+}
+
+APS5_EXPORT("0a2TBNfE3BU", unknown_0a2TBNfE3BU_stub);
+int APS5_VABI unknown_0a2TBNfE3BU_stub(void) {
+    NotImplemented_nid_no_patch("sceHttpGetStatusCode");
+    return 0;
+}
+
+APS5_EXPORT("0aR2aWmQal4", unknown_0aR2aWmQal4_stub);
+int APS5_VABI unknown_0aR2aWmQal4_stub(void) {
+    NotImplemented_nid_no_patch("sceNpCommerceDialogInitialize");
+    return 0;
+}
+
+APS5_EXPORT("0cBgduPRR+M", unknown_0cBgduPRR_PLUS_M_stub);
+int APS5_VABI unknown_0cBgduPRR_PLUS_M_stub(void) {
+    NotImplemented_nid_no_patch("sceNetCtlGetResult");
+    return 0;
+}
+
+APS5_EXPORT("0hlfW1O4Aa4", unknown_0hlfW1O4Aa4_stub);
+int APS5_VABI unknown_0hlfW1O4Aa4_stub(void) {
+    NotImplemented_nid_no_patch("localeconv");
+    return 0;
+}
+
+APS5_EXPORT("0x7rx8TKy2Y", unknown_0x7rx8TKy2Y_stub);
+int APS5_VABI unknown_0x7rx8TKy2Y_stub(void) {
+    NotImplemented_nid_no_patch("_Unlockfilelock");
+    return 0;
+}
+
+APS5_EXPORT("1-LFLmRFxxM", unknown_1_MINUS_LFLmRFxxM_stub);
+int APS5_VABI unknown_1_MINUS_LFLmRFxxM_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelMkdir");
+    return 0;
+}
+
+APS5_EXPORT("188x57JYp0g", unknown_188x57JYp0g_stub);
+int APS5_VABI unknown_188x57JYp0g_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelCreateSema");
+    return 0;
+}
+
+APS5_EXPORT("18B2NS1y9UU", unknown_18B2NS1y9UU_stub);
+int APS5_VABI unknown_18B2NS1y9UU_stub(void) {
+    NotImplemented_nid_no_patch("sceRtcGetCurrentTick");
+    return 0;
+}
+
+APS5_EXPORT("1Pk0qZQGeWo", unknown_1Pk0qZQGeWo_stub);
+int APS5_VABI unknown_1Pk0qZQGeWo_stub(void) {
+    NotImplemented_nid_no_patch("sscanf");
+    return 0;
+}
+
+APS5_EXPORT("1dMndqL-QgE", unknown_1dMndqL_MINUS_QgE_stub);
+int APS5_VABI unknown_1dMndqL_MINUS_QgE_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWordFilterCensorComment");
+    return 0;
+}
+
+APS5_EXPORT("1e2BNwI-XzE", unknown_1e2BNwI_MINUS_XzE_stub);
+int APS5_VABI unknown_1e2BNwI_MINUS_XzE_stub(void) {
+    NotImplemented_nid_no_patch("sceHttpSendRequest");
+    return 0;
+}
+
+APS5_EXPORT("1i7kmKbX6hk", unknown_1i7kmKbX6hk_stub);
+int APS5_VABI unknown_1i7kmKbX6hk_stub(void) {
+    NotImplemented_nid_no_patch("sceNpScoreAbortRequest");
+    return 0;
+}
+
+APS5_EXPORT("1j3S3n-tTW4", unknown_1j3S3n_MINUS_tTW4_stub);
+int APS5_VABI unknown_1j3S3n_MINUS_tTW4_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelGetTscFrequency");
+    return 0;
+}
+
+APS5_EXPORT("1jfXLRVzisc", unknown_1jfXLRVzisc_stub);
+int APS5_VABI unknown_1jfXLRVzisc_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelUsleep");
+    return 0;
+}
+
+APS5_EXPORT("1n37q1Bvc5Y", unknown_1n37q1Bvc5Y_stub);
+int APS5_VABI unknown_1n37q1Bvc5Y_stub(void) {
+    NotImplemented_nid_no_patch("sceSystemServiceGetDisplaySafeAreaInfo");
+    return 0;
+}
+
+APS5_EXPORT("1uJgoVq3bQU", unknown_1uJgoVq3bQU_stub);
+int APS5_VABI unknown_1uJgoVq3bQU_stub(void) {
+    NotImplemented_nid_no_patch("_Getptolower");
+    return 0;
+}
+
+APS5_EXPORT("2HnmKiLmV6s", unknown_2HnmKiLmV6s_stub);
+int APS5_VABI unknown_2HnmKiLmV6s_stub(void) {
+    NotImplemented_nid_no_patch("_Atomic_fetch_sub_4");
+    return 0;
+}
+
+APS5_EXPORT("2Of0f+3mhhE", unknown_2Of0f_PLUS_3mhhE_stub);
+int APS5_VABI unknown_2Of0f_PLUS_3mhhE_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadMutexDestroy");
+    return 0;
+}
+
+APS5_EXPORT("2Tb92quprl0", unknown_2Tb92quprl0_stub);
+int APS5_VABI unknown_2Tb92quprl0_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadCondInit");
+    return 0;
+}
+
+APS5_EXPORT("2Z+PpY6CaJg", unknown_2Z_PLUS_PpY6CaJg_stub);
+int APS5_VABI unknown_2Z_PLUS_PpY6CaJg_stub(void) {
+    NotImplemented_nid_no_patch("pthread_mutex_unlock");
+    return 0;
+}
+
+APS5_EXPORT("2edrkr0c-wg", unknown_2edrkr0c_MINUS_wg_stub);
+int APS5_VABI unknown_2edrkr0c_MINUS_wg_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWebApiUnregisterServicePushEventCallback");
+    return 0;
+}
+
+APS5_EXPORT("304ooNZxWDY", unknown_304ooNZxWDY_stub);
+int APS5_VABI unknown_304ooNZxWDY_stub(void) {
+    NotImplemented_nid_no_patch("sceNetRecvfrom");
+    return 0;
+}
+
+APS5_EXPORT("32HQAQdwM2o", unknown_32HQAQdwM2o_stub);
+int APS5_VABI unknown_32HQAQdwM2o_stub(void) {
+    NotImplemented_nid_no_patch("sceSaveDataMount");
+    return 0;
+}
+
+APS5_EXPORT("3GPpjQdAMTw", unknown_3GPpjQdAMTw_stub);
+int APS5_VABI unknown_3GPpjQdAMTw_stub(void) {
+    NotImplemented_nid_no_patch("__cxa_guard_acquire");
+    return 0;
+}
+
+APS5_EXPORT("3KOuC4RmZZU", unknown_3KOuC4RmZZU_stub);
+int APS5_VABI unknown_3KOuC4RmZZU_stub(void) {
+    NotImplemented_nid_no_patch("sceNpSignalingInitialize");
+    return 0;
+}
+
+APS5_EXPORT("3Zl8BePTh9Y", unknown_3Zl8BePTh9Y_stub);
+int APS5_VABI unknown_3Zl8BePTh9Y_stub(void) {
+    NotImplemented_nid_no_patch("sceNpCheckCallback");
+    return 0;
+}
+
+APS5_EXPORT("3bh2aBvvmvM", unknown_3bh2aBvvmvM_stub);
+int APS5_VABI unknown_3bh2aBvvmvM_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTusCreateRequest");
+    return 0;
+}
+
+APS5_EXPORT("3cUUypQzMiI", unknown_3cUUypQzMiI_stub);
+int APS5_VABI unknown_3cUUypQzMiI_stub(void) {
+    NotImplemented_nid_no_patch("__cxa_begin_catch");
+    return 0;
+}
+
+APS5_EXPORT("3kg7rT0NQIs", unknown_3kg7rT0NQIs_stub);
+int APS5_VABI unknown_3kg7rT0NQIs_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadExit");
+    return 0;
+}
+
+APS5_EXPORT("3qxgM4ezETA", unknown_3qxgM4ezETA_stub);
+int APS5_VABI unknown_3qxgM4ezETA_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadAttrSetaffinity");
+    return 0;
+}
+
+APS5_EXPORT("4+h9EzwKF4I", unknown_4_PLUS_h9EzwKF4I_stub);
+int APS5_VABI unknown_4_PLUS_h9EzwKF4I_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadAttrSetschedpolicy");
+    return 0;
+}
+
+APS5_EXPORT("4UFagYlfuAM", unknown_4UFagYlfuAM_stub);
+int APS5_VABI unknown_4UFagYlfuAM_stub(void) {
+    NotImplemented_nid_no_patch("sceRazorCaptureSinceLastFlip");
+    return 0;
+}
+
+APS5_EXPORT("4tPhsP6FpDI", unknown_4tPhsP6FpDI_stub);
+int APS5_VABI unknown_4tPhsP6FpDI_stub(void) {
+    NotImplemented_nid_no_patch("sceSaveDataDialogOpen");
+    return 0;
+}
+
+APS5_EXPORT("4wSze92BhLI", unknown_4wSze92BhLI_stub);
+int APS5_VABI unknown_4wSze92BhLI_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelWrite");
+    return 0;
+}
+
+APS5_EXPORT("5Mn7TYwpl30", unknown_5Mn7TYwpl30_stub);
+int APS5_VABI unknown_5Mn7TYwpl30_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWebApiDeleteHandle");
+    return 0;
+}
+
+APS5_EXPORT("5PfqUBaQf4g", unknown_5PfqUBaQf4g_stub);
+int APS5_VABI unknown_5PfqUBaQf4g_stub(void) {
+    NotImplemented_nid_no_patch("_ZSt4cout");
+    return 0;
+}
+
+APS5_EXPORT("5lhvOqheFBA", unknown_5lhvOqheFBA_stub);
+int APS5_VABI unknown_5lhvOqheFBA_stub(void) {
+    NotImplemented_nid_no_patch("sceNpMatching2GetRoomMemberDataInternal");
+    return 0;
+}
+
+APS5_EXPORT("5yYjEdd4t8Y", unknown_5yYjEdd4t8Y_stub);
+int APS5_VABI unknown_5yYjEdd4t8Y_stub(void) {
+    NotImplemented_nid_no_patch("sceNpSignalingCreateContext");
+    return 0;
+}
+
+APS5_EXPORT("656LMQSrg6U", unknown_656LMQSrg6U_stub);
+int APS5_VABI unknown_656LMQSrg6U_stub(void) {
+    NotImplemented_nid_no_patch("sceSystemServiceReceiveEvent");
+    return 0;
+}
+
+APS5_EXPORT("6UgtwV+0zb4", unknown_6UgtwV_PLUS_0zb4_stub);
+int APS5_VABI unknown_6UgtwV_PLUS_0zb4_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadCreate");
+    return 0;
+}
+
+APS5_EXPORT("6bwFkosYRQg", unknown_6bwFkosYRQg_stub);
+int APS5_VABI unknown_6bwFkosYRQg_stub(void) {
+    NotImplemented_nid_no_patch("sceNpAuthCreateRequest");
+    return 0;
+}
+
+APS5_EXPORT("6fIC3XKt2k0", unknown_6fIC3XKt2k0_stub);
+int APS5_VABI unknown_6fIC3XKt2k0_stub(void) {
+    NotImplemented_nid_no_patch("sceMsgDialogUpdateStatus");
+    return 0;
+}
+
+APS5_EXPORT("743ZzEBzlV8", unknown_743ZzEBzlV8_stub);
+int APS5_VABI unknown_743ZzEBzlV8_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWebApiGetHttpResponseHeaderValueLength");
+    return 0;
+}
+
+APS5_EXPORT("79M-JqvvGo0", unknown_79M_MINUS_JqvvGo0_stub);
+int APS5_VABI unknown_79M_MINUS_JqvvGo0_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWebApiCreateHandle");
+    return 0;
+}
+
+APS5_EXPORT("7Bt5pBC-Aco", unknown_7Bt5pBC_MINUS_Aco_stub);
+int APS5_VABI unknown_7Bt5pBC_MINUS_Aco_stub(void) {
+    NotImplemented_nid_no_patch("sceSaveDataGetSaveDataMemory");
+    return 0;
+}
+
+APS5_EXPORT("7H0iTOciTLo", unknown_7H0iTOciTLo_stub);
+int APS5_VABI unknown_7H0iTOciTLo_stub(void) {
+    NotImplemented_nid_no_patch("pthread_mutex_lock");
+    return 0;
+}
+
+APS5_EXPORT("7Ly52zaL44Q", asin_nid_postfix);
+APS5_EXPORT("7PkSz+qnTto", unknown_7PkSz_PLUS_qnTto_stub);
+int APS5_VABI unknown_7PkSz_PLUS_qnTto_stub(void) {
+    NotImplemented_nid_no_patch("fsetpos");
+    return 0;
+}
+
+APS5_EXPORT("7SuMUlN7Q6I", unknown_7SuMUlN7Q6I_stub);
+int APS5_VABI unknown_7SuMUlN7Q6I_stub(void) {
+    NotImplemented_nid_no_patch("sceNpScoreGetFriendsRankingAsync");
+    return 0;
+}
+
+APS5_EXPORT("7jdAXK+2fMo", unknown_7jdAXK_PLUS_2fMo_stub);
+int APS5_VABI unknown_7jdAXK_PLUS_2fMo_stub(void) {
+    NotImplemented_nid_no_patch("sceAjmBatchJobRunSplitBufferRa");
+    return 0;
+}
+
+APS5_EXPORT("7pNKcscKrf8", unknown_7pNKcscKrf8_stub);
+int APS5_VABI unknown_7pNKcscKrf8_stub(void) {
+    NotImplemented_nid_no_patch("_Stoll");
+    return 0;
+}
+
+APS5_EXPORT("7uhBFWRAS60", unknown_7uhBFWRAS60_stub);
+int APS5_VABI unknown_7uhBFWRAS60_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelClearEventFlag");
+    return 0;
+}
+
+APS5_EXPORT("8533Q+LU7EQ", unknown_8533Q_PLUS_LU7EQ_stub);
+int APS5_VABI unknown_8533Q_PLUS_LU7EQ_stub(void) {
+    NotImplemented_nid_no_patch("sceNpLookupCreateTitleCtx");
+    return 0;
+}
+
+APS5_EXPORT("85zul--eGXs", unknown_85zul_MINUS__MINUS_eGXs_stub);
+int APS5_VABI unknown_85zul_MINUS__MINUS_eGXs_stub(void) {
+    NotImplemented_nid_no_patch("sceSaveDataSetParam");
+    return 0;
+}
+
+APS5_EXPORT("88Vv-AzHVj8", fmodf_nid_postfix);
+APS5_EXPORT("8G2LB+A3rzg", unknown_8G2LB_PLUS_A3rzg_stub);
+int APS5_VABI unknown_8G2LB_PLUS_A3rzg_stub(void) {
+    NotImplemented_nid_no_patch("atexit");
+    return 0;
+}
+
+APS5_EXPORT("8XKR6wa64iQ", unknown_8XKR6wa64iQ_stub);
+int APS5_VABI unknown_8XKR6wa64iQ_stub(void) {
+    NotImplemented_nid_no_patch("sceInvitationDialogGetResult");
+    return 0;
+}
+
+APS5_EXPORT("8kuIzUw6utQ", unknown_8kuIzUw6utQ_stub);
+int APS5_VABI unknown_8kuIzUw6utQ_stub(void) {
+    NotImplemented_nid_no_patch("sceNpScoreGetFriendsRanking");
+    return 0;
+}
+
+APS5_EXPORT("8mql9OcQnd4", unknown_8mql9OcQnd4_stub);
+int APS5_VABI unknown_8mql9OcQnd4_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelDeleteEventFlag");
+    return 0;
+}
+
+APS5_EXPORT("8u8lPzUEq+U", memchr_nid_postfix);
+APS5_EXPORT("8zsu04XNsZ4", unknown_8zsu04XNsZ4_stub);
+int APS5_VABI unknown_8zsu04XNsZ4_stub(void) {
+    NotImplemented_nid_no_patch("expf");
+    return 0;
+}
+
+APS5_EXPORT("99b82IKXpH4", unknown_99b82IKXpH4_stub);
+int APS5_VABI unknown_99b82IKXpH4_stub(void) {
+    NotImplemented_nid_no_patch("sceAppContentAppParamGetInt");
+    return 0;
+}
+
+APS5_EXPORT("9LCjpWyQ5Zc", pow_nid_postfix);
+APS5_EXPORT("9T2pDF2Ryqg", unknown_9T2pDF2Ryqg_stub);
+int APS5_VABI unknown_9T2pDF2Ryqg_stub(void) {
+    NotImplemented_nid_no_patch("sceNetHtonl");
+    return 0;
+}
+
+APS5_EXPORT("9UK1vLZQft4", unknown_9UK1vLZQft4_stub);
+int APS5_VABI unknown_9UK1vLZQft4_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadMutexLock");
+    return 0;
+}
+
+APS5_EXPORT("9mZEgoiEq6Y", unknown_9mZEgoiEq6Y_stub);
+int APS5_VABI unknown_9mZEgoiEq6Y_stub(void) {
+    NotImplemented_nid_no_patch("sceNpScoreGetRankingByNpId");
+    return 0;
+}
+
+APS5_EXPORT("9nf8joUTSaQ", unknown_9nf8joUTSaQ_stub);
+int APS5_VABI unknown_9nf8joUTSaQ_stub(void) {
+    NotImplemented_nid_no_patch("_Unlocksyslock");
+    return 0;
+}
+
+APS5_EXPORT("9rAeANT2tyE", unknown_9rAeANT2tyE_stub);
+int APS5_VABI unknown_9rAeANT2tyE_stub(void) {
+    NotImplemented_nid_no_patch("__cxa_guard_release");
+    return 0;
+}
+
+APS5_EXPORT("9thMn+uB1is", unknown_9thMn_PLUS_uB1is_stub);
+int APS5_VABI unknown_9thMn_PLUS_uB1is_stub(void) {
+    NotImplemented_nid_no_patch("sceRazorCaptureCommandBuffersOnlySinceLastFlip");
+    return 0;
+}
+
+APS5_EXPORT("A2CQ3kgSopQ", unknown_A2CQ3kgSopQ_stub);
+int APS5_VABI unknown_A2CQ3kgSopQ_stub(void) {
+    NotImplemented_nid_no_patch("sceNpSetContentRestriction");
+    return 0;
+}
+
+APS5_EXPORT("A9cVMUtEp4Y", unknown_A9cVMUtEp4Y_stub);
+int APS5_VABI unknown_A9cVMUtEp4Y_stub(void) {
+    NotImplemented_nid_no_patch("sceHttpInit");
+    return 0;
+}
+
+APS5_EXPORT("AEJdIVZTEmo", qsort_nid_postfix);
+APS5_EXPORT("AHxyhN96dy4", unknown_AHxyhN96dy4_stub);
+int APS5_VABI unknown_AHxyhN96dy4_stub(void) {
+    NotImplemented_nid_no_patch("ferror");
+    return 0;
+}
+
+APS5_EXPORT("ANJssPz3mY0", unknown_ANJssPz3mY0_stub);
+int APS5_VABI unknown_ANJssPz3mY0_stub(void) {
+    NotImplemented_nid_no_patch("sceNpScoreRecordScoreAsync");
+    return 0;
+}
+
+APS5_EXPORT("AUVfU6byg3c", unknown_AUVfU6byg3c_stub);
+int APS5_VABI unknown_AUVfU6byg3c_stub(void) {
+    NotImplemented_nid_no_patch("sceNpMatching2KickoutRoomMember");
+    return 0;
+}
+
+APS5_EXPORT("AUXVxWeJU-A", unknown_AUXVxWeJU_MINUS_A_stub);
+int APS5_VABI unknown_AUXVxWeJU_MINUS_A_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelUnlink");
+    return 0;
+}
+
+APS5_EXPORT("AV6ipCNa4Rw", strcasecmp_nid_postfix);
+APS5_EXPORT("Aeu5wVKkF9w", unknown_Aeu5wVKkF9w_stub);
+int APS5_VABI unknown_Aeu5wVKkF9w_stub(void) {
+    NotImplemented_nid_no_patch("sceHttpCreateRequestWithURL");
+    return 0;
+}
+
+APS5_EXPORT("BYIZGKm6bO4", unknown_BYIZGKm6bO4_stub);
+int APS5_VABI unknown_BYIZGKm6bO4_stub(void) {
+    NotImplemented_nid_no_patch("sceNpBandwidthTestGetStatus");
+    return 0;
+}
+
+APS5_EXPORT("BmMjYxmew1w", unknown_BmMjYxmew1w_stub);
+int APS5_VABI unknown_BmMjYxmew1w_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadCondTimedwait");
+    return 0;
+}
+
+APS5_EXPORT("Bn2ZF4ZjeuQ", unknown_Bn2ZF4ZjeuQ_stub);
+int APS5_VABI unknown_Bn2ZF4ZjeuQ_stub(void) {
+    NotImplemented_nid_no_patch("sceFiosFHReadSync");
+    return 0;
+}
+
+APS5_EXPORT("BpFoboUJoZU", unknown_BpFoboUJoZU_stub);
+int APS5_VABI unknown_BpFoboUJoZU_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelCreateEventFlag");
+    return 0;
+}
+
+APS5_EXPORT("Bq8m04PN1zw", unknown_Bq8m04PN1zw_stub);
+int APS5_VABI unknown_Bq8m04PN1zw_stub(void) {
+    NotImplemented_nid_no_patch("_ZTVSt12system_error");
+    return 0;
+}
+
+APS5_EXPORT("CSIMDsVjs-g", unknown_CSIMDsVjs_MINUS_g_stub);
+int APS5_VABI unknown_CSIMDsVjs_MINUS_g_stub(void) {
+    NotImplemented_nid_no_patch("sceNpMatching2JoinRoom");
+    return 0;
+}
+
+APS5_EXPORT("CcIH40dYS88", unknown_CcIH40dYS88_stub);
+int APS5_VABI unknown_CcIH40dYS88_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTusDeleteRequest");
+    return 0;
+}
+
+APS5_EXPORT("CdWp0oHWGr0", unknown_CdWp0oHWGr0_stub);
+int APS5_VABI unknown_CdWp0oHWGr0_stub(void) {
+    NotImplemented_nid_no_patch("sceUserServiceGetInitialUser");
+    return 0;
+}
+
+APS5_EXPORT("Cg4srZ6TKbU", unknown_Cg4srZ6TKbU_stub);
+int APS5_VABI unknown_Cg4srZ6TKbU_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelRead");
+    return 0;
+}
+
+APS5_EXPORT("D0OdFMjp46I", unknown_D0OdFMjp46I_stub);
+int APS5_VABI unknown_D0OdFMjp46I_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelCreateEqueue");
+    return 0;
+}
+
+APS5_EXPORT("DfSCDRA3EjY", unknown_DfSCDRA3EjY_stub);
+int APS5_VABI unknown_DfSCDRA3EjY_stub(void) {
+    NotImplemented_nid_no_patch("sceNpCommerceDialogOpen");
+    return 0;
+}
+
+APS5_EXPORT("DfivPArhucg", memcmp_nid_postfix);
+APS5_EXPORT("DscD1i9HX1w", unknown_DscD1i9HX1w_stub);
+int APS5_VABI unknown_DscD1i9HX1w_stub(void) {
+    NotImplemented_nid_no_patch("scePadResetLightBar");
+    return 0;
+}
+
+APS5_EXPORT("DuW5ZqZv-70", unknown_DuW5ZqZv_MINUS_70_stub);
+int APS5_VABI unknown_DuW5ZqZv_MINUS_70_stub(void) {
+    NotImplemented_nid_no_patch("_ZNKSt9exception6_RaiseEv");
+    return 0;
+}
+
+APS5_EXPORT("DzES9hQF4f4", unknown_DzES9hQF4f4_stub);
+int APS5_VABI unknown_DzES9hQF4f4_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadAttrSetschedparam");
+    return 0;
+}
+
+APS5_EXPORT("E1Wrwd07Lr8", unknown_E1Wrwd07Lr8_stub);
+int APS5_VABI unknown_E1Wrwd07Lr8_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTrophyDestroyContext");
+    return 0;
+}
+
+APS5_EXPORT("Ec63y59l9tw", unknown_Ec63y59l9tw_stub);
+int APS5_VABI unknown_Ec63y59l9tw_stub(void) {
+    NotImplemented_nid_no_patch("sceNpSetNpTitleId");
+    return 0;
+}
+
+APS5_EXPORT("EotR8a3ASf4", unknown_EotR8a3ASf4_stub);
+int APS5_VABI unknown_EotR8a3ASf4_stub(void) {
+    NotImplemented_nid_no_patch("pthread_self");
+    return 0;
+}
+
+APS5_EXPORT("F+eQlfcka98", unknown_F_PLUS_eQlfcka98_stub);
+int APS5_VABI unknown_F_PLUS_eQlfcka98_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTusGetMultiSlotVariable");
+    return 0;
+}
+
+APS5_EXPORT("F8bUHwAG284", unknown_F8bUHwAG284_stub);
+int APS5_VABI unknown_F8bUHwAG284_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadMutexattrInit");
+    return 0;
+}
+
+APS5_EXPORT("FQ9NFbBHb5Y", unknown_FQ9NFbBHb5Y_stub);
+int APS5_VABI unknown_FQ9NFbBHb5Y_stub(void) {
+    NotImplemented_nid_no_patch("_ZSt7_BADOFF");
+    return 0;
+}
+
+APS5_EXPORT("GFhVUpRmbHE", unknown_GFhVUpRmbHE_stub);
+int APS5_VABI unknown_GFhVUpRmbHE_stub(void) {
+    NotImplemented_nid_no_patch("sceNpInGameMessageInitialize");
+    return 0;
+}
+
+APS5_EXPORT("GQHCksS7aLs", unknown_GQHCksS7aLs_stub);
+int APS5_VABI unknown_GQHCksS7aLs_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTusGetDataVUser");
+    return 0;
+}
+
+APS5_EXPORT("GZWjF-YIFFk", unknown_GZWjF_MINUS_YIFFk_stub);
+int APS5_VABI unknown_GZWjF_MINUS_YIFFk_stub(void) {
+    NotImplemented_nid_no_patch("asinf");
+    return 0;
+}
+
+APS5_EXPORT("GpLQDNKICac", unknown_GpLQDNKICac_stub);
+int APS5_VABI unknown_GpLQDNKICac_stub(void) {
+    NotImplemented_nid_no_patch("sceNpCreateRequest");
+    return 0;
+}
+
+APS5_EXPORT("H3uq7x0sZOI", unknown_H3uq7x0sZOI_stub);
+int APS5_VABI unknown_H3uq7x0sZOI_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTusDeleteNpTitleCtx");
+    return 0;
+}
+
+APS5_EXPORT("H8AprKeZtNg", unknown_H8AprKeZtNg_stub);
+int APS5_VABI unknown_H8AprKeZtNg_stub(void) {
+    NotImplemented_nid_no_patch("_Stderr");
+    return 0;
+}
+
+APS5_EXPORT("H8wG9Bk-nPc", unknown_H8wG9Bk_MINUS_nPc_stub);
+int APS5_VABI unknown_H8wG9Bk_MINUS_nPc_stub(void) {
+    NotImplemented_nid_no_patch("sceNpAuthDeleteRequest");
+    return 0;
+}
+
+APS5_EXPORT("HLwz1fRIycA", unknown_HLwz1fRIycA_stub);
+int APS5_VABI unknown_HLwz1fRIycA_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTrophyGetGameIcon");
+    return 0;
+}
+
+APS5_EXPORT("HTrcDKlFKuM", unknown_HTrcDKlFKuM_stub);
+int APS5_VABI unknown_HTrcDKlFKuM_stub(void) {
+    NotImplemented_nid_no_patch("sceMsgDialogClose");
+    return 0;
+}
+
+APS5_EXPORT("HXzjK9yI30k", unknown_HXzjK9yI30k_stub);
+int APS5_VABI unknown_HXzjK9yI30k_stub(void) {
+    NotImplemented_nid_no_patch("sceVideoOutAddFlipEvent");
+    return 0;
+}
+
+APS5_EXPORT("Hi3onqHSN6M", unknown_Hi3onqHSN6M_stub);
+int APS5_VABI unknown_Hi3onqHSN6M_stub(void) {
+    NotImplemented_nid_no_patch("sceNpSnsFacebookDialogOpen");
+    return 0;
+}
+
+APS5_EXPORT("HoqTrkS9c5Q", unknown_HoqTrkS9c5Q_stub);
+int APS5_VABI unknown_HoqTrkS9c5Q_stub(void) {
+    NotImplemented_nid_no_patch("sceNpMatching2SetRoomMemberDataInternal");
+    return 0;
+}
+
+APS5_EXPORT("HwEtHFCpU5U", unknown_HwEtHFCpU5U_stub);
+int APS5_VABI unknown_HwEtHFCpU5U_stub(void) {
+    NotImplemented_nid_no_patch("sceGameCustomDataDialogTerminate");
+    return 0;
+}
+
+APS5_EXPORT("I88KChlynSs", unknown_I88KChlynSs_stub);
+int APS5_VABI unknown_I88KChlynSs_stub(void) {
+    NotImplemented_nid_no_patch("sceErrorDialogInitialize");
+    return 0;
+}
+
+APS5_EXPORT("IEB+vgVoQbw", unknown_IEB_PLUS_vgVoQbw_stub);
+int APS5_VABI unknown_IEB_PLUS_vgVoQbw_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWordFilterCreateAsyncRequest");
+    return 0;
+}
+
+APS5_EXPORT("IOnSvHzqu6A", unknown_IOnSvHzqu6A_stub);
+int APS5_VABI unknown_IOnSvHzqu6A_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelSetEventFlag");
+    return 0;
+}
+
+APS5_EXPORT("Ik-KpLTlf7Q", unknown_Ik_MINUS_KpLTlf7Q_stub);
+int APS5_VABI unknown_Ik_MINUS_KpLTlf7Q_stub(void) {
+    NotImplemented_nid_no_patch("sceHttpTerm");
+    return 0;
+}
+
+APS5_EXPORT("Iw2h0Jrrb5U", unknown_Iw2h0Jrrb5U_stub);
+int APS5_VABI unknown_Iw2h0Jrrb5U_stub(void) {
+    NotImplemented_nid_no_patch("sceNpMatching2SendRoomMessage");
+    return 0;
+}
+
+APS5_EXPORT("JO4yuTuMoKI", unknown_JO4yuTuMoKI_stub);
+int APS5_VABI unknown_JO4yuTuMoKI_stub(void) {
+    NotImplemented_nid_no_patch("sceNetCtlGetNatInfo");
+    return 0;
+}
+
+APS5_EXPORT("JfEPXVxhFqA", unknown_JfEPXVxhFqA_stub);
+int APS5_VABI unknown_JfEPXVxhFqA_stub(void) {
+    NotImplemented_nid_no_patch("sceAudioOutInit");
+    return 0;
+}
+
+APS5_EXPORT("Jraxifmoet4", unknown_Jraxifmoet4_stub);
+int APS5_VABI unknown_Jraxifmoet4_stub(void) {
+    NotImplemented_nid_no_patch("sceNpMatching2GetRoomDataInternal");
+    return 0;
+}
+
+APS5_EXPORT("JrwFIMzKNr0", unknown_JrwFIMzKNr0_stub);
+int APS5_VABI unknown_JrwFIMzKNr0_stub(void) {
+    NotImplemented_nid_no_patch("ldexp");
+    return 0;
+}
+
+APS5_EXPORT("K7RlrTkI-mw", unknown_K7RlrTkI_MINUS_mw_stub);
+int APS5_VABI unknown_K7RlrTkI_MINUS_mw_stub(void) {
+    NotImplemented_nid_no_patch("sceNetPoolDestroy");
+    return 0;
+}
+
+APS5_EXPORT("KBHxDjyk-jA", unknown_KBHxDjyk_MINUS_jA_stub);
+int APS5_VABI unknown_KBHxDjyk_MINUS_jA_stub(void) {
+    NotImplemented_nid_no_patch("sceNpScoreGetRankingByRange");
+    return 0;
+}
+
+APS5_EXPORT("KK3Bdg1RWK0", unknown_KK3Bdg1RWK0_stub);
+int APS5_VABI unknown_KK3Bdg1RWK0_stub(void) {
+    NotImplemented_nid_no_patch("sceSaveDataDialogUpdateStatus");
+    return 0;
+}
+
+APS5_EXPORT("Kl-TbrDU9YM", unknown_Kl_MINUS_TbrDU9YM_stub);
+int APS5_VABI unknown_Kl_MINUS_TbrDU9YM_stub(void) {
+    NotImplemented_nid_no_patch("sceFiosFHWriteSync");
+    return 0;
+}
+
+APS5_EXPORT("KnNA1TEgtBI", unknown_KnNA1TEgtBI_stub);
+int APS5_VABI unknown_KnNA1TEgtBI_stub(void) {
+    NotImplemented_nid_no_patch("sceNpScoreCreateNpTitleCtx");
+    return 0;
+}
+
+APS5_EXPORT("L-Q3LEjIbgA", unknown_L_MINUS_Q3LEjIbgA_stub);
+int APS5_VABI unknown_L_MINUS_Q3LEjIbgA_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelMapDirectMemory");
+    return 0;
+}
+
+APS5_EXPORT("LTov9gMEqCU", unknown_LTov9gMEqCU_stub);
+int APS5_VABI unknown_LTov9gMEqCU_stub(void) {
+    NotImplemented_nid_no_patch("_ZNSt8ios_base7_AddstdEPS_");
+    return 0;
+}
+
+APS5_EXPORT("Lr8ovHH9l6A", unknown_Lr8ovHH9l6A_stub);
+int APS5_VABI unknown_Lr8ovHH9l6A_stub(void) {
+    NotImplemented_nid_no_patch("sceMsgDialogGetResult");
+    return 0;
+}
+
+APS5_EXPORT("M2ZF-ClLhgY", unknown_M2ZF_MINUS_ClLhgY_stub);
+int APS5_VABI unknown_M2ZF_MINUS_ClLhgY_stub(void) {
+    NotImplemented_nid_no_patch("sceErrorDialogOpen");
+    return 0;
+}
+
+APS5_EXPORT("MHur6qCsUus", unknown_MHur6qCsUus_stub);
+int APS5_VABI unknown_MHur6qCsUus_stub(void) {
+    NotImplemented_nid_no_patch("sceAjmFinalize");
+    return 0;
+}
+
+APS5_EXPORT("MLWl90SFWNE", unknown_MLWl90SFWNE_stub);
+int APS5_VABI unknown_MLWl90SFWNE_stub(void) {
+    NotImplemented_nid_no_patch("_ZdaPv");
+    return 0;
+}
+
+APS5_EXPORT("MpxhMh8QFro", fwrite_nid_postfix);
+APS5_EXPORT("N17AK88NdD0", unknown_N17AK88NdD0_stub);
+int APS5_VABI unknown_N17AK88NdD0_stub(void) {
+    NotImplemented_nid_no_patch("sceVideoOutCursorSetPosition");
+    return 0;
+}
+
+APS5_EXPORT("N2f485TmJms", unknown_N2f485TmJms_stub);
+int APS5_VABI unknown_N2f485TmJms_stub(void) {
+    NotImplemented_nid_no_patch("_ZNSt8ios_base7failureD1Ev");
+    return 0;
+}
+
+APS5_EXPORT("NLwJ3q+64bY", unknown_NLwJ3q_PLUS_64bY_stub);
+int APS5_VABI unknown_NLwJ3q_PLUS_64bY_stub(void) {
+    NotImplemented_nid_no_patch("_ZSt7nothrow");
+    return 0;
+}
+
+APS5_EXPORT("NPhw0UXaNrk", unknown_NPhw0UXaNrk_stub);
+int APS5_VABI unknown_NPhw0UXaNrk_stub(void) {
+    NotImplemented_nid_no_patch("sceNpSignalingTerminate");
+    return 0;
+}
+
+APS5_EXPORT("Nlev7Lg8k3A", unknown_Nlev7Lg8k3A_stub);
+int APS5_VABI unknown_Nlev7Lg8k3A_stub(void) {
+    NotImplemented_nid_no_patch("sceNetInit");
+    return 0;
+}
+
+APS5_EXPORT("NxEI1KByvCI", unknown_NxEI1KByvCI_stub);
+int APS5_VABI unknown_NxEI1KByvCI_stub(void) {
+    NotImplemented_nid_no_patch("sceRtcParseDateTime");
+    return 0;
+}
+
+APS5_EXPORT("ON7Sf5XEMmI", unknown_ON7Sf5XEMmI_stub);
+int APS5_VABI unknown_ON7Sf5XEMmI_stub(void) {
+    NotImplemented_nid_no_patch("sceNpInGameMessageSendData");
+    return 0;
+}
+
+APS5_EXPORT("P330P3dFF68", unknown_P330P3dFF68_stub);
+int APS5_VABI unknown_P330P3dFF68_stub(void) {
+    NotImplemented_nid_no_patch("Need_sceLibc");
+    return 0;
+}
+
+APS5_EXPORT("P6A3ytpsiYc", unknown_P6A3ytpsiYc_stub);
+int APS5_VABI unknown_P6A3ytpsiYc_stub(void) {
+    NotImplemented_nid_no_patch("sceHttpDeleteConnection");
+    return 0;
+}
+
+APS5_EXPORT("PDX01ziUz+4", unknown_PDX01ziUz_PLUS_4_stub);
+int APS5_VABI unknown_PDX01ziUz_PLUS_4_stub(void) {
+    NotImplemented_nid_no_patch("_ZSt13_Syserror_mapi");
+    return 0;
+}
+
+APS5_EXPORT("PfQ+f6ws764", unknown_PfQ_PLUS_f6ws764_stub);
+int APS5_VABI unknown_PfQ_PLUS_f6ws764_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWebApiDeleteServicePushEventFilter");
+    return 0;
+}
+
+APS5_EXPORT("PfSTDCgNMgc", unknown_PfSTDCgNMgc_stub);
+int APS5_VABI unknown_PfSTDCgNMgc_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWebApiRegisterPushEventCallback");
+    return 0;
+}
+
+APS5_EXPORT("PkdLsRA4ON0", unknown_PkdLsRA4ON0_stub);
+int APS5_VABI unknown_PkdLsRA4ON0_stub(void) {
+    NotImplemented_nid_no_patch("sceGameCustomDataDialogUpdateStatus");
+    return 0;
+}
+
+APS5_EXPORT("PrdHuuDekhY", unknown_PrdHuuDekhY_stub);
+int APS5_VABI unknown_PrdHuuDekhY_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadKeyDelete");
+    return 0;
+}
+
+APS5_EXPORT("Q3dyFuwGn64", unknown_Q3dyFuwGn64_stub);
+int APS5_VABI unknown_Q3dyFuwGn64_stub(void) {
+    NotImplemented_nid_no_patch("sceAjmModuleRegister");
+    return 0;
+}
+
+APS5_EXPORT("Q4qBuN-c0ZM", unknown_Q4qBuN_MINUS_c0ZM_stub);
+int APS5_VABI unknown_Q4qBuN_MINUS_c0ZM_stub(void) {
+    NotImplemented_nid_no_patch("sceNetSocket");
+    return 0;
+}
+
+APS5_EXPORT("QMFyLoqNxIg", unknown_QMFyLoqNxIg_stub);
+int APS5_VABI unknown_QMFyLoqNxIg_stub(void) {
+    NotImplemented_nid_no_patch("setvbuf");
+    return 0;
+}
+
+APS5_EXPORT("QOQtbeDqsT4", unknown_QOQtbeDqsT4_stub);
+int APS5_VABI unknown_QOQtbeDqsT4_stub(void) {
+    NotImplemented_nid_no_patch("sceAudioOutOutput");
+    return 0;
+}
+
+APS5_EXPORT("Qazy8LmXTvw", ftell_nid_postfix);
+APS5_EXPORT("QbD+eENEwo8", unknown_QbD_PLUS_eENEwo8_stub);
+int APS5_VABI unknown_QbD_PLUS_eENEwo8_stub(void) {
+    NotImplemented_nid_no_patch("scePngDecDelete");
+    return 0;
+}
+
+APS5_EXPORT("QhnyReteJ1M", unknown_QhnyReteJ1M_stub);
+int APS5_VABI unknown_QhnyReteJ1M_stub(void) {
+    NotImplemented_nid_no_patch("sceGnmDrawInitDefaultHardwareState175");
+    return 0;
+}
+
+APS5_EXPORT("QrZZdJ8XsX0", fputs_nid_postfix);
+APS5_EXPORT("QxqK-IdpumU", unknown_QxqK_MINUS_IdpumU_stub);
+int APS5_VABI unknown_QxqK_MINUS_IdpumU_stub(void) {
+    NotImplemented_nid_no_patch("_Getpmbstate");
+    return 0;
+}
+
+APS5_EXPORT("R1Jvn8bSCW8", unknown_R1Jvn8bSCW8_stub);
+int APS5_VABI unknown_R1Jvn8bSCW8_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelDeleteSema");
+    return 0;
+}
+
+APS5_EXPORT("R9lA82OraNs", unknown_R9lA82OraNs_stub);
+int APS5_VABI unknown_R9lA82OraNs_stub(void) {
+    NotImplemented_nid_no_patch("sceAppContentInitialize");
+    return 0;
+}
+
+APS5_EXPORT("RR4novUEENY", unknown_RR4novUEENY_stub);
+int APS5_VABI unknown_RR4novUEENY_stub(void) {
+    NotImplemented_nid_no_patch("scePadSetLightBar");
+    return 0;
+}
+
+APS5_EXPORT("Rbvt+5Y2iEw", unknown_Rbvt_PLUS_5Y2iEw_stub);
+int APS5_VABI unknown_Rbvt_PLUS_5Y2iEw_stub(void) {
+    NotImplemented_nid_no_patch("sceNetNtohs");
+    return 0;
+}
+
+APS5_EXPORT("Rqm2OnZMCz0", unknown_Rqm2OnZMCz0_stub);
+int APS5_VABI unknown_Rqm2OnZMCz0_stub(void) {
+    NotImplemented_nid_no_patch("sceNetCtlUnregisterCallback");
+    return 0;
+}
+
+APS5_EXPORT("S7QTn72PrDw", unknown_S7QTn72PrDw_stub);
+int APS5_VABI unknown_S7QTn72PrDw_stub(void) {
+    NotImplemented_nid_no_patch("sceNpDeleteRequest");
+    return 0;
+}
+
+APS5_EXPORT("SHlt7EhOtqA", unknown_SHlt7EhOtqA_stub);
+int APS5_VABI unknown_SHlt7EhOtqA_stub(void) {
+    NotImplemented_nid_no_patch("fgetpos");
+    return 0;
+}
+
+APS5_EXPORT("T6tnM1Uti4g", unknown_T6tnM1Uti4g_stub);
+int APS5_VABI unknown_T6tnM1Uti4g_stub(void) {
+    NotImplemented_nid_no_patch("sceNpLookupNpId");
+    return 0;
+}
+
+APS5_EXPORT("T72hz6ffq08", unknown_T72hz6ffq08_stub);
+int APS5_VABI unknown_T72hz6ffq08_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadYield");
+    return 0;
+}
+
+APS5_EXPORT("T7uyNqP7vQA", tan_nid_postfix);
+APS5_EXPORT("UTXzJbWhhTE", unknown_UTXzJbWhhTE_stub);
+int APS5_VABI unknown_UTXzJbWhhTE_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadAttrSetstacksize");
+    return 0;
+}
+
+APS5_EXPORT("UTrpOVLcoOA", unknown_UTrpOVLcoOA_stub);
+int APS5_VABI unknown_UTrpOVLcoOA_stub(void) {
+    NotImplemented_nid_no_patch("vsscanf");
+    return 0;
+}
+
+APS5_EXPORT("Up36PTk687E", unknown_Up36PTk687E_stub);
+int APS5_VABI unknown_Up36PTk687E_stub(void) {
+    NotImplemented_nid_no_patch("sceVideoOutOpen");
+    return 0;
+}
+
+APS5_EXPORT("Uw3OTZFPNt4", unknown_Uw3OTZFPNt4_stub);
+int APS5_VABI unknown_Uw3OTZFPNt4_stub(void) {
+    NotImplemented_nid_no_patch("_ZNSt6_WinitD1Ev");
+    return 0;
+}
+
+APS5_EXPORT("VfRSmPmj8Q8", unknown_VfRSmPmj8Q8_stub);
+int APS5_VABI unknown_VfRSmPmj8Q8_stub(void) {
+    NotImplemented_nid_no_patch("sceNpRegisterStateCallback");
+    return 0;
+}
+
+APS5_EXPORT("Vo5V8KAwCmk", unknown_Vo5V8KAwCmk_stub);
+int APS5_VABI unknown_Vo5V8KAwCmk_stub(void) {
+    NotImplemented_nid_no_patch("sceSystemServiceHideSplashScreen");
+    return 0;
+}
+
+APS5_EXPORT("VtyS8XLBqNE", unknown_VtyS8XLBqNE_stub);
+int APS5_VABI unknown_VtyS8XLBqNE_stub(void) {
+    NotImplemented_nid_no_patch("sceNpSnsFacebookGetAccessToken");
+    return 0;
+}
+
+APS5_EXPORT("VwJ5L0Higg0", unknown_VwJ5L0Higg0_stub);
+int APS5_VABI unknown_VwJ5L0Higg0_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWebApiGetHttpResponseHeaderValue");
+    return 0;
+}
+
+APS5_EXPORT("W0Hpm2X0uPE", unknown_W0Hpm2X0uPE_stub);
+int APS5_VABI unknown_W0Hpm2X0uPE_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadSetprio");
+    return 0;
+}
+
+APS5_EXPORT("WC216DD3El4", unknown_WC216DD3El4_stub);
+int APS5_VABI unknown_WC216DD3El4_stub(void) {
+    NotImplemented_nid_no_patch("scePngDecDecode");
+    return 0;
+}
+
+APS5_EXPORT("WKAXJ4XBPQ4", unknown_WKAXJ4XBPQ4_stub);
+int APS5_VABI unknown_WKAXJ4XBPQ4_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadCondWait");
+    return 0;
+}
+
+APS5_EXPORT("WWiGuh9XfgQ", unknown_WWiGuh9XfgQ_stub);
+int APS5_VABI unknown_WWiGuh9XfgQ_stub(void) {
+    NotImplemented_nid_no_patch("sceErrorDialogUpdateStatus");
+    return 0;
+}
+
+APS5_EXPORT("WfAiBW8Wcek", unknown_WfAiBW8Wcek_stub);
+int APS5_VABI unknown_WfAiBW8Wcek_stub(void) {
+    NotImplemented_nid_no_patch("sceAjmBatchErrorDump");
+    return 0;
+}
+
+APS5_EXPORT("Wi7DtlLV+KI", unknown_Wi7DtlLV_PLUS_KI_stub);
+int APS5_VABI unknown_Wi7DtlLV_PLUS_KI_stub(void) {
+    NotImplemented_nid_no_patch("sceAjmModuleUnregister");
+    return 0;
+}
+
+APS5_EXPORT("XDncXQIJUSk", unknown_XDncXQIJUSk_stub);
+int APS5_VABI unknown_XDncXQIJUSk_stub(void) {
+    NotImplemented_nid_no_patch("sceNpGetOnlineId");
+    return 0;
+}
+
+APS5_EXPORT("XOzszO4ONWU", unknown_XOzszO4ONWU_stub);
+int APS5_VABI unknown_XOzszO4ONWU_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTusGetData");
+    return 0;
+}
+
+APS5_EXPORT("XwLA5cTHjt4", unknown_XwLA5cTHjt4_stub);
+int APS5_VABI unknown_XwLA5cTHjt4_stub(void) {
+    NotImplemented_nid_no_patch("__gxx_personality_v0");
+    return 0;
+}
+
+APS5_EXPORT("YQ0navp+YIc", puts_nid_postfix);
+APS5_EXPORT("YfmpW719rMo", unknown_YfmpW719rMo_stub);
+int APS5_VABI unknown_YfmpW719rMo_stub(void) {
+    NotImplemented_nid_no_patch("sceNpMatching2CreateContext");
+    return 0;
+}
+
+APS5_EXPORT("YndgXqQVV7c", unknown_YndgXqQVV7c_stub);
+int APS5_VABI unknown_YndgXqQVV7c_stub(void) {
+    NotImplemented_nid_no_patch("scePadReadState");
+    return 0;
+}
+
+APS5_EXPORT("YuH2FA7azqQ", unknown_YuH2FA7azqQ_stub);
+int APS5_VABI unknown_YuH2FA7azqQ_stub(void) {
+    NotImplemented_nid_no_patch("sceSaveDataDialogTerminate");
+    return 0;
+}
+
+APS5_EXPORT("YuOW3dDAKYc", unknown_YuOW3dDAKYc_stub);
+int APS5_VABI unknown_YuOW3dDAKYc_stub(void) {
+    NotImplemented_nid_no_patch("sceHttpUriEscape");
+    return 0;
+}
+
+APS5_EXPORT("Z4wwCFiBELQ", unknown_Z4wwCFiBELQ_stub);
+int APS5_VABI unknown_Z4wwCFiBELQ_stub(void) {
+    NotImplemented_nid_no_patch("sceNetCtlTerm");
+    return 0;
+}
+
+APS5_EXPORT("ZE6RNL+eLbk", unknown_ZE6RNL_PLUS_eLbk_stub);
+int APS5_VABI unknown_ZE6RNL_PLUS_eLbk_stub(void) {
+    NotImplemented_nid_no_patch("tanf");
+    return 0;
+}
+
+APS5_EXPORT("ZL9FV4mJXxo", unknown_ZL9FV4mJXxo_stub);
+int APS5_VABI unknown_ZL9FV4mJXxo_stub(void) {
+    NotImplemented_nid_no_patch("__cxa_rethrow");
+    return 0;
+}
+
+APS5_EXPORT("ZPD1YOKI+Kw", unknown_ZPD1YOKI_PLUS_Kw_stub);
+int APS5_VABI unknown_ZPD1YOKI_PLUS_Kw_stub(void) {
+    NotImplemented_nid_no_patch("sceRtcGetCurrentClockLocalTime");
+    return 0;
+}
+
+APS5_EXPORT("ZkZhskCPXFw", unknown_ZkZhskCPXFw_stub);
+int APS5_VABI unknown_ZkZhskCPXFw_stub(void) {
+    NotImplemented_nid_no_patch("sceSaveDataInitialize");
+    return 0;
+}
+
+APS5_EXPORT("ZtjspkJQ+vw", unknown_ZtjspkJQ_PLUS_vw_stub);
+int APS5_VABI unknown_ZtjspkJQ_PLUS_vw_stub(void) {
+    NotImplemented_nid_no_patch("_FSin");
+    return 0;
+}
+
+APS5_EXPORT("Zxa0VhQVTsk", unknown_Zxa0VhQVTsk_stub);
+int APS5_VABI unknown_Zxa0VhQVTsk_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelWaitSema");
+    return 0;
+}
+
+APS5_EXPORT("aI+OeCz8xrQ", unknown_aI_PLUS_OeCz8xrQ_stub);
+int APS5_VABI unknown_aI_PLUS_OeCz8xrQ_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadSelf");
+    return 0;
+}
+
+APS5_EXPORT("aZK8lNei-Qw", fputc_nid_postfix);
+APS5_EXPORT("b+uAV89IlxE", unknown_b_PLUS_uAV89IlxE_stub);
+int APS5_VABI unknown_b_PLUS_uAV89IlxE_stub(void) {
+    NotImplemented_nid_no_patch("sceAudioOutSetVolume");
+    return 0;
+}
+
+APS5_EXPORT("b06Hh0DPEaE", unknown_b06Hh0DPEaE_stub);
+int APS5_VABI unknown_b06Hh0DPEaE_stub(void) {
+    NotImplemented_nid_no_patch("sceMsgDialogOpen");
+    return 0;
+}
+
+APS5_EXPORT("b4qaXPzMJxo", unknown_b4qaXPzMJxo_stub);
+int APS5_VABI unknown_b4qaXPzMJxo_stub(void) {
+    NotImplemented_nid_no_patch("sceNpSignalingTerminateConnection");
+    return 0;
+}
+
+APS5_EXPORT("bErx49PgxyY", unknown_bErx49PgxyY_stub);
+int APS5_VABI unknown_bErx49PgxyY_stub(void) {
+    NotImplemented_nid_no_patch("sceNetBind");
+    return 0;
+}
+
+APS5_EXPORT("byV+FWlAnB4", unknown_byV_PLUS_FWlAnB4_stub);
+int APS5_VABI unknown_byV_PLUS_FWlAnB4_stub(void) {
+    NotImplemented_nid_no_patch("_ZTVN10__cxxabiv117__class_type_infoE");
+    return 0;
+}
+
+APS5_EXPORT("bzQExy189ZI", unknown_bzQExy189ZI_stub);
+int APS5_VABI unknown_bzQExy189ZI_stub(void) {
+    NotImplemented_nid_no_patch("_init_env");
+    return 0;
+}
+
+APS5_EXPORT("c41UEHVtiEA", unknown_c41UEHVtiEA_stub);
+int APS5_VABI unknown_c41UEHVtiEA_stub(void) {
+    NotImplemented_nid_no_patch("_Stod");
+    return 0;
+}
+
+APS5_EXPORT("c6aYoa47YgI", unknown_c6aYoa47YgI_stub);
+int APS5_VABI unknown_c6aYoa47YgI_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTusSetMultiSlotVariable");
+    return 0;
+}
+
+APS5_EXPORT("cCXjU72Z0Ow", unknown_cCXjU72Z0Ow_stub);
+int APS5_VABI unknown_cCXjU72Z0Ow_stub(void) {
+    NotImplemented_nid_no_patch("_Sin");
+    return 0;
+}
+
+APS5_EXPORT("cdqOFyupRS4", unknown_cdqOFyupRS4_stub);
+int APS5_VABI unknown_cdqOFyupRS4_stub(void) {
+    NotImplemented_nid_no_patch("sceNpSnsFacebookDialogTerminate");
+    return 0;
+}
+
+APS5_EXPORT("cpCOXWMgha0", rand_nid_postfix);
+APS5_EXPORT("dgJBaeJnGpo", unknown_dgJBaeJnGpo_stub);
+int APS5_VABI unknown_dgJBaeJnGpo_stub(void) {
+    NotImplemented_nid_no_patch("sceNetPoolCreate");
+    return 0;
+}
+
+APS5_EXPORT("dl+4eHSzUu4", unknown_dl_PLUS_4eHSzUu4_stub);
+int APS5_VABI unknown_dl_PLUS_4eHSzUu4_stub(void) {
+    NotImplemented_nid_no_patch("sceAjmInitialize");
+    return 0;
+}
+
+APS5_EXPORT("dmDybN--Fn8", unknown_dmDybN_MINUS__MINUS_Fn8_stub);
+int APS5_VABI unknown_dmDybN_MINUS__MINUS_Fn8_stub(void) {
+    NotImplemented_nid_no_patch("sceAjmBatchJobControlBufferRa");
+    return 0;
+}
+
+APS5_EXPORT("eBL+l6HG9xk", unknown_eBL_PLUS_l6HG9xk_stub);
+int APS5_VABI unknown_eBL_PLUS_l6HG9xk_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTrophyGetTrophyIcon");
+    return 0;
+}
+
+APS5_EXPORT("eR2bZFAAU0Q", unknown_eR2bZFAAU0Q_stub);
+int APS5_VABI unknown_eR2bZFAAU0Q_stub(void) {
+    NotImplemented_nid_no_patch("sceSysmoduleUnloadModule");
+    return 0;
+}
+
+APS5_EXPORT("eT2UsmTewbU", unknown_eT2UsmTewbU_stub);
+int APS5_VABI unknown_eT2UsmTewbU_stub(void) {
+    NotImplemented_nid_no_patch("_ZSt11_Xbad_allocv");
+    return 0;
+}
+
+APS5_EXPORT("eV9wAD2riIA", unknown_eV9wAD2riIA_stub);
+int APS5_VABI unknown_eV9wAD2riIA_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelStat");
+    return 0;
+}
+
+APS5_EXPORT("eXbUSpEaTsA", unknown_eXbUSpEaTsA_stub);
+int APS5_VABI unknown_eXbUSpEaTsA_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadAttrSetinheritsched");
+    return 0;
+}
+
+APS5_EXPORT("ejekcaNQNq0", unknown_ejekcaNQNq0_stub);
+int APS5_VABI unknown_ejekcaNQNq0_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelGettimeofday");
+    return 0;
+}
+
+APS5_EXPORT("ekNvsT22rsY", unknown_ekNvsT22rsY_stub);
+int APS5_VABI unknown_ekNvsT22rsY_stub(void) {
+    NotImplemented_nid_no_patch("sceAudioOutOpen");
+    return 0;
+}
+
+APS5_EXPORT("eoht7mQOCmo", unknown_eoht7mQOCmo_stub);
+int APS5_VABI unknown_eoht7mQOCmo_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadGetspecific");
+    return 0;
+}
+
+APS5_EXPORT("f1zwJ3jAI2k", unknown_f1zwJ3jAI2k_stub);
+int APS5_VABI unknown_f1zwJ3jAI2k_stub(void) {
+    NotImplemented_nid_no_patch("_Unwind_Resume");
+    return 0;
+}
+
+APS5_EXPORT("f7uOxY9mM1U", unknown_f7uOxY9mM1U_stub);
+int APS5_VABI unknown_f7uOxY9mM1U_stub(void) {
+    NotImplemented_nid_no_patch("__stack_chk_guard");
+    return 0;
+}
+
+APS5_EXPORT("fEPEwROdCwM", unknown_fEPEwROdCwM_stub);
+int APS5_VABI unknown_fEPEwROdCwM_stub(void) {
+    NotImplemented_nid_no_patch("sceVideoOutCursorDisable");
+    return 0;
+}
+
+APS5_EXPORT("fFFkk0xfGWs", unknown_fFFkk0xfGWs_stub);
+int APS5_VABI unknown_fFFkk0xfGWs_stub(void) {
+    NotImplemented_nid_no_patch("sceAjmBatchStartBuffer");
+    return 0;
+}
+
+APS5_EXPORT("fH46Lag88XY", unknown_fH46Lag88XY_stub);
+int APS5_VABI unknown_fH46Lag88XY_stub(void) {
+    NotImplemented_nid_no_patch("sceSaveDataDialogClose");
+    return 0;
+}
+
+APS5_EXPORT("fJnpuVVBbKk", unknown_fJnpuVVBbKk_stub);
+int APS5_VABI unknown_fJnpuVVBbKk_stub(void) {
+    NotImplemented_nid_no_patch("_Znwm");
+    return 0;
+}
+
+APS5_EXPORT("fffwELXNVFA", fprintf_nid_postfix);
+APS5_EXPORT("fiOgmWkP+Xc", unknown_fiOgmWkP_PLUS_Xc_stub);
+int APS5_VABI unknown_fiOgmWkP_PLUS_Xc_stub(void) {
+    NotImplemented_nid_no_patch("fmax");
+    return 0;
+}
+
+APS5_EXPORT("fjV7C8H0Y8k", unknown_fjV7C8H0Y8k_stub);
+int APS5_VABI unknown_fjV7C8H0Y8k_stub(void) {
+    NotImplemented_nid_no_patch("sceNpSnsFacebookDialogUpdateStatus");
+    return 0;
+}
+
+APS5_EXPORT("g+PZd2hiacg", unknown_g_PLUS_PZd2hiacg_stub);
+int APS5_VABI unknown_g_PLUS_PZd2hiacg_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadCondDestroy");
+    return 0;
+}
+
+APS5_EXPORT("g8cM39EUZ6o", unknown_g8cM39EUZ6o_stub);
+int APS5_VABI unknown_g8cM39EUZ6o_stub(void) {
+    NotImplemented_nid_no_patch("sceSysmoduleLoadModule");
+    return 0;
+}
+
+APS5_EXPORT("gfP0im5Z3g0", unknown_gfP0im5Z3g0_stub);
+int APS5_VABI unknown_gfP0im5Z3g0_stub(void) {
+    NotImplemented_nid_no_patch("ldiv");
+    return 0;
+}
+
+APS5_EXPORT("gky0+oaNM4k", unknown_gky0_PLUS_oaNM4k_stub);
+int APS5_VABI unknown_gky0_PLUS_oaNM4k_stub(void) {
+    NotImplemented_nid_no_patch("sceNetCtlInit");
+    return 0;
+}
+
+APS5_EXPORT("h3YURzXGSVQ", unknown_h3YURzXGSVQ_stub);
+int APS5_VABI unknown_h3YURzXGSVQ_stub(void) {
+    NotImplemented_nid_no_patch("sceSaveDataSetSaveDataMemory");
+    return 0;
+}
+
+APS5_EXPORT("hdm0YfMa7TQ", unknown_hdm0YfMa7TQ_stub);
+int APS5_VABI unknown_hdm0YfMa7TQ_stub(void) {
+    NotImplemented_nid_no_patch("_Znam");
+    return 0;
+}
+
+APS5_EXPORT("hqi8yMOCmG0", unknown_hqi8yMOCmG0_stub);
+int APS5_VABI unknown_hqi8yMOCmG0_stub(void) {
+    NotImplemented_nid_no_patch("_ZNSt8_LocinfoC1EPKc");
+    return 0;
+}
+
+APS5_EXPORT("hv1luiJrqQM", unknown_hv1luiJrqQM_stub);
+int APS5_VABI unknown_hv1luiJrqQM_stub(void) {
+    NotImplemented_nid_no_patch("scePadInit");
+    return 0;
+}
+
+APS5_EXPORT("hx+LIg-1koI", unknown_hx_PLUS_LIg_MINUS_1koI_stub);
+int APS5_VABI unknown_hx_PLUS_LIg_MINUS_1koI_stub(void) {
+    NotImplemented_nid_no_patch("sceNpSignalingDeleteContext");
+    return 0;
+}
+
+APS5_EXPORT("i8UmXTSq7N4", unknown_i8UmXTSq7N4_stub);
+int APS5_VABI unknown_i8UmXTSq7N4_stub(void) {
+    NotImplemented_nid_no_patch("sceNpCmpNpId");
+    return 0;
+}
+
+APS5_EXPORT("iCO804ZgzdA", unknown_iCO804ZgzdA_stub);
+int APS5_VABI unknown_iCO804ZgzdA_stub(void) {
+    NotImplemented_nid_no_patch("sceGnmValidateCommandBuffers");
+    return 0;
+}
+
+APS5_EXPORT("iMp8QpE+XO4", unknown_iMp8QpE_PLUS_XO4_stub);
+int APS5_VABI unknown_iMp8QpE_PLUS_XO4_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadMutexattrSettype");
+    return 0;
+}
+
+APS5_EXPORT("iQr9UxPHUFs", unknown_iQr9UxPHUFs_stub);
+int APS5_VABI unknown_iQr9UxPHUFs_stub(void) {
+    NotImplemented_nid_no_patch("sceNpLookupCreateRequest");
+    return 0;
+}
+
+APS5_EXPORT("iQw3iQPhvUQ", unknown_iQw3iQPhvUQ_stub);
+int APS5_VABI unknown_iQw3iQPhvUQ_stub(void) {
+    NotImplemented_nid_no_patch("sceNetCtlCheckCallback");
+    return 0;
+}
+
+APS5_EXPORT("iU0z6SdUNbI", fmin_nid_postfix);
+APS5_EXPORT("iWQWrwiSt8A", unknown_iWQWrwiSt8A_stub);
+int APS5_VABI unknown_iWQWrwiSt8A_stub(void) {
+    NotImplemented_nid_no_patch("sceNetHtons");
+    return 0;
+}
+
+APS5_EXPORT("j2AIqSqJP0w", unknown_j2AIqSqJP0w_stub);
+int APS5_VABI unknown_j2AIqSqJP0w_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelGetdents");
+    return 0;
+}
+
+APS5_EXPORT("j3YMu1MVNNo", unknown_j3YMu1MVNNo_stub);
+int APS5_VABI unknown_j3YMu1MVNNo_stub(void) {
+    NotImplemented_nid_no_patch("sceUserServiceInitialize");
+    return 0;
+}
+
+APS5_EXPORT("jjjRS7l1MPM", unknown_jjjRS7l1MPM_stub);
+int APS5_VABI unknown_jjjRS7l1MPM_stub(void) {
+    NotImplemented_nid_no_patch("_FLog");
+    return 0;
+}
+
+APS5_EXPORT("jktww3yJXnc", unknown_jktww3yJXnc_stub);
+int APS5_VABI unknown_jktww3yJXnc_stub(void) {
+    NotImplemented_nid_no_patch("sceNpBandwidthTestInitStart");
+    return 0;
+}
+
+APS5_EXPORT("jr52f45OlWg", unknown_jr52f45OlWg_stub);
+int APS5_VABI unknown_jr52f45OlWg_stub(void) {
+    NotImplemented_nid_no_patch("sceVideoOutCursorSetHotSpot");
+    return 0;
+}
+
+APS5_EXPORT("k210oKgP80Y", unknown_k210oKgP80Y_stub);
+int APS5_VABI unknown_k210oKgP80Y_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWebApiGetHttpStatusCode");
+    return 0;
+}
+
+APS5_EXPORT("kALvdgEv5ME", unknown_kALvdgEv5ME_stub);
+int APS5_VABI unknown_kALvdgEv5ME_stub(void) {
+    NotImplemented_nid_no_patch("_Locksyslock");
+    return 0;
+}
+
+APS5_EXPORT("kBwCPsYX-m4", unknown_kBwCPsYX_MINUS_m4_stub);
+int APS5_VABI unknown_kBwCPsYX_MINUS_m4_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelFstat");
+    return 0;
+}
+
+APS5_EXPORT("kDh-NfxgMtE", unknown_kDh_MINUS_NfxgMtE_stub);
+int APS5_VABI unknown_kDh_MINUS_NfxgMtE_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadCondSignal");
+    return 0;
+}
+
+APS5_EXPORT("kHg45qPC6f0", strncat_nid_postfix);
+APS5_EXPORT("kJQJE0uKm5w", unknown_kJQJE0uKm5w_stub);
+int APS5_VABI unknown_kJQJE0uKm5w_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWebApiRegisterServicePushEventCallback");
+    return 0;
+}
+
+APS5_EXPORT("kVbL4hL3K7w", unknown_kVbL4hL3K7w_stub);
+int APS5_VABI unknown_kVbL4hL3K7w_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWebApiSendRequest");
+    return 0;
+}
+
+APS5_EXPORT("kxXCvcat1cM", unknown_kxXCvcat1cM_stub);
+int APS5_VABI unknown_kxXCvcat1cM_stub(void) {
+    NotImplemented_nid_no_patch("_ZNSt8ios_base4InitD1Ev");
+    return 0;
+}
+
+APS5_EXPORT("lDqxaY1UbEo", unknown_lDqxaY1UbEo_stub);
+int APS5_VABI unknown_lDqxaY1UbEo_stub(void) {
+    NotImplemented_nid_no_patch("sceMsgDialogInitialize");
+    return 0;
+}
+
+APS5_EXPORT("lLMT9vJAck0", unknown_lLMT9vJAck0_stub);
+int APS5_VABI unknown_lLMT9vJAck0_stub(void) {
+    NotImplemented_nid_no_patch("clock_gettime");
+    return 0;
+}
+
+APS5_EXPORT("lbB+UlZqVG0", fread_nid_postfix);
+APS5_EXPORT("m-I92Ab50W8", unknown_m_MINUS_I92Ab50W8_stub);
+int APS5_VABI unknown_m_MINUS_I92Ab50W8_stub(void) {
+    NotImplemented_nid_no_patch("sceNpCommerceDialogTerminate");
+    return 0;
+}
+
+APS5_EXPORT("m0uW+8pFyaw", unknown_m0uW_PLUS_8pFyaw_stub);
+int APS5_VABI unknown_m0uW_PLUS_8pFyaw_stub(void) {
+    NotImplemented_nid_no_patch("scePngDecCreate");
+    return 0;
+}
+
+APS5_EXPORT("m1DfNRstkSQ", unknown_m1DfNRstkSQ_stub);
+int APS5_VABI unknown_m1DfNRstkSQ_stub(void) {
+    NotImplemented_nid_no_patch("sceNpScorePollAsync");
+    return 0;
+}
+
+APS5_EXPORT("meEjIdbjAA0", unknown_meEjIdbjAA0_stub);
+int APS5_VABI unknown_meEjIdbjAA0_stub(void) {
+    NotImplemented_nid_no_patch("sceNpMatching2SetUserInfo");
+    return 0;
+}
+
+APS5_EXPORT("mjjTXh+NHWY", unknown_mjjTXh_PLUS_NHWY_stub);
+int APS5_VABI unknown_mjjTXh_PLUS_NHWY_stub(void) {
+    NotImplemented_nid_no_patch("sceNpUnregisterStateCallback");
+    return 0;
+}
+
+APS5_EXPORT("mnufPlYbnN0", unknown_mnufPlYbnN0_stub);
+int APS5_VABI unknown_mnufPlYbnN0_stub(void) {
+    NotImplemented_nid_no_patch("_FDtest");
+    return 0;
+}
+
+APS5_EXPORT("naInUjYt3so", unknown_naInUjYt3so_stub);
+int APS5_VABI unknown_naInUjYt3so_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelRmdir");
+    return 0;
+}
+
+APS5_EXPORT("oVkZ8W8-Q8A", unknown_oVkZ8W8_MINUS_Q8A_stub);
+int APS5_VABI unknown_oVkZ8W8_MINUS_Q8A_stub(void) {
+    NotImplemented_nid_no_patch("strtok");
+    return 0;
+}
+
+APS5_EXPORT("ob5xAW4ln-0", strchr_nid_postfix);
+APS5_EXPORT("oib76F-12fk", unknown_oib76F_MINUS_12fk_stub);
+int APS5_VABI unknown_oib76F_MINUS_12fk_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelLseek");
+    return 0;
+}
+
+APS5_EXPORT("onNY9Byn-W8", unknown_onNY9Byn_MINUS_W8_stub);
+int APS5_VABI unknown_onNY9Byn_MINUS_W8_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadJoin");
+    return 0;
+}
+
+APS5_EXPORT("opDpl74pi2E", unknown_opDpl74pi2E_stub);
+int APS5_VABI unknown_opDpl74pi2E_stub(void) {
+    NotImplemented_nid_no_patch("sceNpMatching2SendRoomChatMessage");
+    return 0;
+}
+
+APS5_EXPORT("or0e885BlXo", unknown_or0e885BlXo_stub);
+int APS5_VABI unknown_or0e885BlXo_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWebApiUtilityParseNpId");
+    return 0;
+}
+
+APS5_EXPORT("ozMAr28BwSY", unknown_ozMAr28BwSY_stub);
+int APS5_VABI unknown_ozMAr28BwSY_stub(void) {
+    NotImplemented_nid_no_patch("_ZSt14_Xout_of_rangePKc");
+    return 0;
+}
+
+APS5_EXPORT("p-o74CnoNzY", unknown_p_MINUS_o74CnoNzY_stub);
+int APS5_VABI unknown_p_MINUS_o74CnoNzY_stub(void) {
+    NotImplemented_nid_no_patch("sceNpGetNpId");
+    return 0;
+}
+
+APS5_EXPORT("p6LrHjIQMdk", unknown_p6LrHjIQMdk_stub);
+int APS5_VABI unknown_p6LrHjIQMdk_stub(void) {
+    NotImplemented_nid_no_patch("_ZNSt8_LocinfoD1Ev");
+    return 0;
+}
+
+APS5_EXPORT("pKwslsMUmSk", fmod_nid_postfix);
+APS5_EXPORT("pLr1fEQS1z8", unknown_pLr1fEQS1z8_stub);
+int APS5_VABI unknown_pLr1fEQS1z8_stub(void) {
+    NotImplemented_nid_no_patch("sceNpBandwidthTestShutdown");
+    return 0;
+}
+
+APS5_EXPORT("pO96TwzOm5E", unknown_pO96TwzOm5E_stub);
+int APS5_VABI unknown_pO96TwzOm5E_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelGetDirectMemorySize");
+    return 0;
+}
+
+APS5_EXPORT("pTvAKV1iQkE", unknown_pTvAKV1iQkE_stub);
+int APS5_VABI unknown_pTvAKV1iQkE_stub(void) {
+    NotImplemented_nid_no_patch("sceNpSnsFacebookDeleteRequest");
+    return 0;
+}
+
+APS5_EXPORT("pXvbDfchu6k", strncasecmp_nid_postfix);
+APS5_EXPORT("pZ9WXcClPO8", unknown_pZ9WXcClPO8_stub);
+int APS5_VABI unknown_pZ9WXcClPO8_stub(void) {
+    NotImplemented_nid_no_patch("_ZTVN10__cxxabiv120__si_class_type_infoE");
+    return 0;
+}
+
+APS5_EXPORT("q+9E0X3aWpU", unknown_q_PLUS_9E0X3aWpU_stub);
+int APS5_VABI unknown_q_PLUS_9E0X3aWpU_stub(void) {
+    NotImplemented_nid_no_patch("_Stoull");
+    return 0;
+}
+
+APS5_EXPORT("q0F6yS-rCms", strcspn_nid_postfix);
+APS5_EXPORT("qK4o2656W4w", unknown_qK4o2656W4w_stub);
+int APS5_VABI unknown_qK4o2656W4w_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWebApiUnregisterPushEventCallback");
+    return 0;
+}
+
+APS5_EXPORT("qYhnoevd9bI", unknown_qYhnoevd9bI_stub);
+int APS5_VABI unknown_qYhnoevd9bI_stub(void) {
+    NotImplemented_nid_no_patch("_ZSt9terminatev");
+    return 0;
+}
+
+APS5_EXPORT("qe7oZ+v4PWA", unknown_qe7oZ_PLUS_v4PWA_stub);
+int APS5_VABI unknown_qe7oZ_PLUS_v4PWA_stub(void) {
+    NotImplemented_nid_no_patch("sceHttpDeleteRequest");
+    return 0;
+}
+
+APS5_EXPORT("qeF-q5KDtAc", unknown_qeF_MINUS_q5KDtAc_stub);
+int APS5_VABI unknown_qeF_MINUS_q5KDtAc_stub(void) {
+    NotImplemented_nid_no_patch("sceNpMatching2GetUserInfoList");
+    return 0;
+}
+
+APS5_EXPORT("qgxDBjorUxs", unknown_qgxDBjorUxs_stub);
+int APS5_VABI unknown_qgxDBjorUxs_stub(void) {
+    NotImplemented_nid_no_patch("sceHttpCreateConnectionWithURL");
+    return 0;
+}
+
+APS5_EXPORT("qqUVGDgQBm0", unknown_qqUVGDgQBm0_stub);
+int APS5_VABI unknown_qqUVGDgQBm0_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTrophyGetTrophyInfo");
+    return 0;
+}
+
+APS5_EXPORT("r42bWcQbtZY", unknown_r42bWcQbtZY_stub);
+int APS5_VABI unknown_r42bWcQbtZY_stub(void) {
+    NotImplemented_nid_no_patch("sceNpCommerceDialogGetResult");
+    return 0;
+}
+
+APS5_EXPORT("r9BgI0PfJZg", unknown_r9BgI0PfJZg_stub);
+int APS5_VABI unknown_r9BgI0PfJZg_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWordFilterCreateTitleCtx");
+    return 0;
+}
+
+APS5_EXPORT("rAOOqDAxBIk", unknown_rAOOqDAxBIk_stub);
+int APS5_VABI unknown_rAOOqDAxBIk_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWordFilterAbortRequest");
+    return 0;
+}
+
+APS5_EXPORT("rPo6tV8D9bM", unknown_rPo6tV8D9bM_stub);
+int APS5_VABI unknown_rPo6tV8D9bM_stub(void) {
+    NotImplemented_nid_no_patch("sceSystemServiceGetStatus");
+    return 0;
+}
+
+APS5_EXPORT("rQFVBXp-Cxg", fseek_nid_postfix);
+APS5_EXPORT("rShmqXHwoQE", unknown_rShmqXHwoQE_stub);
+int APS5_VABI unknown_rShmqXHwoQE_stub(void) {
+    NotImplemented_nid_no_patch("sceNpScoreGetRankingByRangeAsync");
+    return 0;
+}
+
+APS5_EXPORT("rTXw65xmLIA", unknown_rTXw65xmLIA_stub);
+int APS5_VABI unknown_rTXw65xmLIA_stub(void) {
+    NotImplemented_nid_no_patch("sceKernelAllocateDirectMemory");
+    return 0;
+}
+
+APS5_EXPORT("rcQCUr0EaRU", unknown_rcQCUr0EaRU_stub);
+int APS5_VABI unknown_rcQCUr0EaRU_stub(void) {
+    NotImplemented_nid_no_patch("_Getptoupper");
+    return 0;
+}
+
+APS5_EXPORT("ryUxD-60bKM", unknown_ryUxD_MINUS_60bKM_stub);
+int APS5_VABI unknown_ryUxD_MINUS_60bKM_stub(void) {
+    NotImplemented_nid_no_patch("_ZnwmRKSt9nothrow_t");
+    return 0;
+}
+
+APS5_EXPORT("s1--uE9mBFw", unknown_s1_MINUS__MINUS_uE9mBFw_stub);
+int APS5_VABI unknown_s1_MINUS__MINUS_uE9mBFw_stub(void) {
+    NotImplemented_nid_no_patch("sceAudioOutClose");
+    return 0;
+}
+
+APS5_EXPORT("s4UEa5iBJdc", unknown_s4UEa5iBJdc_stub);
+int APS5_VABI unknown_s4UEa5iBJdc_stub(void) {
+    NotImplemented_nid_no_patch("sceNpInGameMessageCreateHandle");
+    return 0;
+}
+
+APS5_EXPORT("s9e3+YpRnzw", unknown_s9e3_PLUS_YpRnzw_stub);
+int APS5_VABI unknown_s9e3_PLUS_YpRnzw_stub(void) {
+    NotImplemented_nid_no_patch("sceSaveDataDialogInitialize");
+    return 0;
+}
+
+APS5_EXPORT("sIFx734+xys", unknown_sIFx734_PLUS_xys_stub);
+int APS5_VABI unknown_sIFx734_PLUS_xys_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWebApiCreateServicePushEventFilter");
+    return 0;
+}
+
+APS5_EXPORT("sJptZwvs1is", unknown_sJptZwvs1is_stub);
+int APS5_VABI unknown_sJptZwvs1is_stub(void) {
+    NotImplemented_nid_no_patch("sceGameCustomDataDialogGetResult");
+    return 0;
+}
+
+APS5_EXPORT("sUP1hBaouOw", unknown_sUP1hBaouOw_stub);
+int APS5_VABI unknown_sUP1hBaouOw_stub(void) {
+    NotImplemented_nid_no_patch("_Getpctype");
+    return 0;
+}
+
+APS5_EXPORT("smWEktiyyG0", unknown_smWEktiyyG0_stub);
+int APS5_VABI unknown_smWEktiyyG0_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadMutexattrDestroy");
+    return 0;
+}
+
+APS5_EXPORT("sqWytnhYdEg", unknown_sqWytnhYdEg_stub);
+int APS5_VABI unknown_sqWytnhYdEg_stub(void) {
+    NotImplemented_nid_no_patch("_ZNSt8ios_base4InitC1Ev");
+    return 0;
+}
+
+APS5_EXPORT("t0P5z5yuFPA", unknown_t0P5z5yuFPA_stub);
+int APS5_VABI unknown_t0P5z5yuFPA_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWordFilterDeleteTitleCtx");
+    return 0;
+}
+
+APS5_EXPORT("tQIo+GIPklo", unknown_tQIo_PLUS_GIPklo_stub);
+int APS5_VABI unknown_tQIo_PLUS_GIPklo_stub(void) {
+    NotImplemented_nid_no_patch("_ZSt14_Xlength_errorPKc");
+    return 0;
+}
+
+APS5_EXPORT("tdQArULbNQk", unknown_tdQArULbNQk_stub);
+int APS5_VABI unknown_tdQArULbNQk_stub(void) {
+    NotImplemented_nid_no_patch("sceNpSnsFacebookDialogInitialize");
+    return 0;
+}
+
+APS5_EXPORT("tn3VlD0hG60", unknown_tn3VlD0hG60_stub);
+int APS5_VABI unknown_tn3VlD0hG60_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadMutexUnlock");
+    return 0;
+}
+
+APS5_EXPORT("twVupeaYYrk", unknown_twVupeaYYrk_stub);
+int APS5_VABI unknown_twVupeaYYrk_stub(void) {
+    NotImplemented_nid_no_patch("sceNpMatching2SignalingGetConnectionInfo");
+    return 0;
+}
+
+APS5_EXPORT("u-9bhWQApq8", unknown_u_MINUS_9bhWQApq8_stub);
+int APS5_VABI unknown_u_MINUS_9bhWQApq8_stub(void) {
+    NotImplemented_nid_no_patch("sceVideoOutCursorSetImageAddress");
+    return 0;
+}
+
+APS5_EXPORT("uBESzz4CQws", unknown_uBESzz4CQws_stub);
+int APS5_VABI unknown_uBESzz4CQws_stub(void) {
+    NotImplemented_nid_no_patch("sceNpMatching2RegisterRoomMessageCallback");
+    return 0;
+}
+
+APS5_EXPORT("uBPlr0lbuiI", unknown_uBPlr0lbuiI_stub);
+int APS5_VABI unknown_uBPlr0lbuiI_stub(void) {
+    NotImplemented_nid_no_patch("sceNetCtlGetState");
+    return 0;
+}
+
+APS5_EXPORT("uFxVYJEkcmc", unknown_uFxVYJEkcmc_stub);
+int APS5_VABI unknown_uFxVYJEkcmc_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTusGetMultiSlotVariableVUser");
+    return 0;
+}
+
+APS5_EXPORT("uoUpLGNkygk", unknown_uoUpLGNkygk_stub);
+int APS5_VABI unknown_uoUpLGNkygk_stub(void) {
+    NotImplemented_nid_no_patch("sceCommonDialogInitialize");
+    return 0;
+}
+
+APS5_EXPORT("uodLYyUip20", fclose_nid_postfix);
+APS5_EXPORT("ur5SShyG0dk", unknown_ur5SShyG0dk_stub);
+int APS5_VABI unknown_ur5SShyG0dk_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWordFilterPollAsync");
+    return 0;
+}
+
+APS5_EXPORT("v7AAAMo0Lz4", unknown_v7AAAMo0Lz4_stub);
+int APS5_VABI unknown_v7AAAMo0Lz4_stub(void) {
+    NotImplemented_nid_no_patch("sceSaveDataSetupSaveDataMemory");
+    return 0;
+}
+
+APS5_EXPORT("vNe1w4diLCs", unknown_vNe1w4diLCs_stub);
+int APS5_VABI unknown_vNe1w4diLCs_stub(void) {
+    NotImplemented_nid_no_patch("__tls_get_addr");
+    return 0;
+}
+
+APS5_EXPORT("vYWK2Pz8vGE", unknown_vYWK2Pz8vGE_stub);
+int APS5_VABI unknown_vYWK2Pz8vGE_stub(void) {
+    NotImplemented_nid_no_patch("_ZSt7_FiopenPKcNSt5_IosbIiE9_OpenmodeEi");
+    return 0;
+}
+
+APS5_EXPORT("vZkmJmvqueY", unknown_vZkmJmvqueY_stub);
+int APS5_VABI unknown_vZkmJmvqueY_stub(void) {
+    NotImplemented_nid_no_patch("_Lockfilelock");
+    return 0;
+}
+
+APS5_EXPORT("viiwFMaNamA", strstr_nid_postfix);
+APS5_EXPORT("vkuuLfhnSZI", unknown_vkuuLfhnSZI_stub);
+int APS5_VABI unknown_vkuuLfhnSZI_stub(void) {
+    NotImplemented_nid_no_patch("__cxa_throw");
+    return 0;
+}
+
+APS5_EXPORT("w3PdaSTSwGE", unknown_w3PdaSTSwGE_stub);
+int APS5_VABI unknown_w3PdaSTSwGE_stub(void) {
+    NotImplemented_nid_no_patch("sceAudioOutOutputs");
+    return 0;
+}
+
+APS5_EXPORT("w4uMPmErD4I", unknown_w4uMPmErD4I_stub);
+int APS5_VABI unknown_w4uMPmErD4I_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTrophyGetGroupIcon");
+    return 0;
+}
+
+APS5_EXPORT("wLlFkwG9UcQ", time_nid_postfix);
+APS5_EXPORT("wTUwGfspKic", unknown_wTUwGfspKic_stub);
+int APS5_VABI unknown_wTUwGfspKic_stub(void) {
+    NotImplemented_nid_no_patch("sceNpTrophyGetGroupInfo");
+    return 0;
+}
+
+APS5_EXPORT("waPcxYiR3WA", unknown_waPcxYiR3WA_stub);
+int APS5_VABI unknown_waPcxYiR3WA_stub(void) {
+    NotImplemented_nid_no_patch("scePthreadCondattrDestroy");
+    return 0;
+}
+
+APS5_EXPORT("weDug8QD-lE", atanf_nid_postfix);
+APS5_EXPORT("wiR+rIcbnlc", unknown_wiR_PLUS_rIcbnlc_stub);
+int APS5_VABI unknown_wiR_PLUS_rIcbnlc_stub(void) {
+    NotImplemented_nid_no_patch("_ZSt4_Fpz");
+    return 0;
+}
+
+APS5_EXPORT("wuAQt-j+p4o", exp2f_nid_postfix);
+APS5_EXPORT("xP45eIntEis", unknown_xP45eIntEis_stub);
+int APS5_VABI unknown_xP45eIntEis_stub(void) {
+    NotImplemented_nid_no_patch("sceFiosFHStatSync");
+    return 0;
+}
+
+APS5_EXPORT("xReSebwKApA", unknown_xReSebwKApA_stub);
+int APS5_VABI unknown_xReSebwKApA_stub(void) {
+    NotImplemented_nid_no_patch("sceFiosFHSeek");
+    return 0;
+}
+
+APS5_EXPORT("xeTLfxVIQO4", unknown_xeTLfxVIQO4_stub);
+int APS5_VABI unknown_xeTLfxVIQO4_stub(void) {
+    NotImplemented_nid_no_patch("sceRazorCaptureCommandBuffersOnlyImmediate");
+    return 0;
+}
+
+APS5_EXPORT("xeYO4u7uyJ0", fopen_nid_postfix);
+APS5_EXPORT("xk0AcarP3V4", unknown_xk0AcarP3V4_stub);
+int APS5_VABI unknown_xk0AcarP3V4_stub(void) {
+    NotImplemented_nid_no_patch("scePadOpen");
+    return 0;
+}
+
+APS5_EXPORT("xtbb-2f703A", unknown_xtbb_MINUS_2f703A_stub);
+int APS5_VABI unknown_xtbb_MINUS_2f703A_stub(void) {
+    NotImplemented_nid_no_patch("sceGameCustomDataDialogInitialize");
+    return 0;
+}
+
+APS5_EXPORT("yH17Q6NWtVg", unknown_yH17Q6NWtVg_stub);
+int APS5_VABI unknown_yH17Q6NWtVg_stub(void) {
+    NotImplemented_nid_no_patch("sceUserServiceGetEvent");
+    return 0;
+}
+
+APS5_EXPORT("z+P+xCnWLBk", unknown_z_PLUS_P_PLUS_xCnWLBk_stub);
+int APS5_VABI unknown_z_PLUS_P_PLUS_xCnWLBk_stub(void) {
+    NotImplemented_nid_no_patch("_ZdlPv");
+    return 0;
+}
+
+APS5_EXPORT("zE+R6Rcx3W0", unknown_zE_PLUS_R6Rcx3W0_stub);
+int APS5_VABI unknown_zE_PLUS_R6Rcx3W0_stub(void) {
+    NotImplemented_nid_no_patch("sceNpWebApiDeletePushEventFilter");
+    return 0;
+}
+
+APS5_EXPORT("zS94yyJRSUs", unknown_zS94yyJRSUs_stub);
+int APS5_VABI unknown_zS94yyJRSUs_stub(void) {
+    NotImplemented_nid_no_patch("_Getpwcstate");
+    return 0;
+}
+
+APS5_EXPORT("zT0XBtgtOSI", unknown_zT0XBtgtOSI_stub);
+int APS5_VABI unknown_zT0XBtgtOSI_stub(void) {
+    NotImplemented_nid_no_patch("sceNpScoreRecordScore");
+    return 0;
+}
+
+APS5_EXPORT("zXCi78bYrEI", unknown_zXCi78bYrEI_stub);
+int APS5_VABI unknown_zXCi78bYrEI_stub(void) {
+    NotImplemented_nid_no_patch("_Log");
+    return 0;
+}
+
+APS5_EXPORT("zr094EQ39Ww", unknown_zr094EQ39Ww_stub);
+int APS5_VABI unknown_zr094EQ39Ww_stub(void) {
+    NotImplemented_nid_no_patch("__cxa_pure_virtual");
+    return 0;
+}
+

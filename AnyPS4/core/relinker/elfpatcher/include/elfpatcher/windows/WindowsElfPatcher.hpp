@@ -6,8 +6,13 @@
 #include <functional>
 #include <filesystem>
 #include <optional>
+#include <vector>
 
 namespace Elfpatcher::Windows {
+
+class WindowsEntryStub;
+struct PeImport;
+struct PeSection;
 
 class WindowsPePatcher : public IElfPatcher {
 public:
@@ -24,6 +29,19 @@ private:
     std::filesystem::path iconName;
     std::optional<std::uint64_t> fixedBase;
     bool traceImports;
+
+    // PLT thunk patching
+    struct PltThunkInfo {
+        std::uint32_t offsetInText;
+        std::uint32_t importIndex;
+        std::array<std::uint8_t, 16> originalBytes;
+    };
+    std::vector<PltThunkInfo> findPltThunksInElf(const std::vector<std::uint8_t>& sourceElf,
+                                                 const std::vector<Domain::ProgramHeader>& headers,
+                                                 const Domain::SysVDynamicSection& dynamicSection) const;
+    void patchPltThunks(std::vector<PeSection>& sections, const WindowsEntryStub& entry,
+                        const std::vector<PeImport>& imports, const std::uint32_t textRva,
+                        const std::vector<PltThunkInfo>& pltThunks) const;
 };
 
 }

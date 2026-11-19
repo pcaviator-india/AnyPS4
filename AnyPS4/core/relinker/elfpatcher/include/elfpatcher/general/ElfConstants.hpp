@@ -94,6 +94,7 @@ inline constexpr std::int64_t DT_HASH = 4;
 inline constexpr std::int64_t DT_STRTAB = 5;
 inline constexpr std::int64_t DT_SYMTAB = 6;
 inline constexpr std::int64_t DT_RELA = 7;
+inline constexpr std::int64_t DT_REL = 17;
 inline constexpr std::int64_t DT_RELASZ = 8;
 inline constexpr std::int64_t DT_RELAENT = 9;
 inline constexpr std::int64_t DT_STRSZ = 10;

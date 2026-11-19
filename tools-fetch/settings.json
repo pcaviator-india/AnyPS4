@@ -10,7 +10,7 @@
   "targets": [
     "windows"
   ],
-  "prx_source_dir": "C:\\PersonalProjects\\AnyPs4\\AnyPS4\\build-full\\core\\libs\\libs/unpatched",
+  "prx_source_dir": "C:\\PersonalProjects\\AnyPs4\\AnyPS4\\build-full\\core\\libs\\libs",
   "patch_nids": true,
   "nid_db_path": "C:/PersonalProjects/AnyPs4/libs/aerolib.csv",
   "unwrapped_elf_files": [

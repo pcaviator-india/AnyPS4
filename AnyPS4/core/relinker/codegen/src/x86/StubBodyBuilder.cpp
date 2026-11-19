@@ -202,7 +202,9 @@ void StubBodyBuilder::RipRelative(const std::span<const std::uint8_t> instructio
     const auto start = _bytes.size();
     Raw(instruction);
     std::fill_n(_bytes.begin() + static_cast<std::ptrdiff_t>(start + displacementOffset), Disp32Size, std::uint8_t{0});
-    _relocations.push_back({start + displacementOffset, start + instruction.size(), _siteOffset + target});
+    // target is already an absolute RVA; _siteOffset is the current RVA where instruction is emitted
+    // The relocation target should be the absolute target RVA, not _siteOffset + target
+    _relocations.push_back({start + displacementOffset, start + instruction.size(), target});
 }
 
 void StubBodyBuilder::MoveControlFlow(const std::span<const std::uint8_t> instruction, const DecodedInstructionInfo& info) {

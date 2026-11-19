@@ -5,6 +5,7 @@
 #include <bit>
 #include <map>
 #include <string>
+#include <unordered_set>
 
 namespace Cli {
 extern bool g_isPs4Mode;
@@ -107,6 +108,77 @@ PeRelocations WindowsRelocationBuilder::Apply(WindowsLoadImage& image, const Dom
     };
     applyTable(dynamicSection.RelaData, false);
     applyTable(dynamicSection.RelaPltData, true);
+
+    // Targeted scan: only scan pages that contain references to known relocation targets.
+    // This avoids scanning the entire image which can be slow.
+    const auto& imageData = image.GetData();
+    const auto firstAddr = image.GetFirstAddress();
+    const auto readU64 = [](const std::uint8_t* ptr, std::size_t offset) -> std::uint64_t {
+        const std::uint8_t* p = ptr + offset;
+        return static_cast<std::uint64_t>(p[0]) |
+               (static_cast<std::uint64_t>(p[1]) << 8) |
+               (static_cast<std::uint64_t>(p[2]) << 16) |
+               (static_cast<std::uint64_t>(p[3]) << 24) |
+               (static_cast<std::uint64_t>(p[4]) << 32) |
+               (static_cast<std::uint64_t>(p[5]) << 40) |
+               (static_cast<std::uint64_t>(p[6]) << 48) |
+               (static_cast<std::uint64_t>(p[7]) << 56);
+    };
+
+    // Collect all relocation target addresses (r_offset) from RELA tables
+    std::unordered_set<std::uint64_t> relocationTargets;
+    const auto collectTargets = [&](const std::vector<std::uint8_t>& table) {
+        if (table.size() % 24 != 0) return;
+        for (std::size_t offset = 0; offset + 24 <= table.size(); offset += 24) {
+            const std::uint64_t rOffset = Io::ReadU64(table, offset);
+            relocationTargets.insert(rOffset);
+        }
+    };
+    collectTargets(dynamicSection.RelaData);
+    collectTargets(dynamicSection.RelaPltData);
+
+    // Build a set of pages that contain relocation targets
+    std::unordered_set<std::uint64_t> targetPages;
+    for (const auto target : relocationTargets) {
+        targetPages.insert(target & ~0xfffu);
+    }
+
+    const auto scanSegment = [&](std::uint64_t segVAddr, std::uint64_t segSize, const std::uint8_t* segDataPtr) {
+        // Only scan pages that might contain pointers to relocation targets
+        for (std::uint64_t pageBase = 0; pageBase < segSize; pageBase += 0x1000) {
+            const std::uint64_t pageVAddr = segVAddr + pageBase;
+            if (!targetPages.contains(pageVAddr & ~0xfffu)) continue;
+            
+            const std::uint64_t pageEnd = std::min(pageBase + 0x1000, segSize);
+            for (std::uint64_t offset = pageBase; offset + 8 <= pageEnd; offset += 8) {
+                const std::uint64_t value = readU64(segDataPtr, offset);
+                // Check if value is a known relocation target
+                if (relocationTargets.contains(value)) {
+                    const std::uint64_t targetVAddr = segVAddr + offset;
+                    try {
+                        const auto rva = image.GetRva(targetVAddr, 8);
+                        result.BaseRelocations.push_back(rva);
+                    } catch (const Domain::RelinkerException&) {
+                        // Not in a mapped section, skip
+                    }
+                }
+            }
+        }
+    };
+
+    // Scan all PT_LOAD segments from headers
+    for (const auto& segment : headers) {
+        if (segment.Type != 1) continue; // PT_LOAD only
+        const auto fileOffset = static_cast<std::size_t>(segment.Offset);
+        const auto segDataPtr = imageData.data() + fileOffset;
+        const auto segSize = static_cast<std::size_t>(segment.FileSize);
+        scanSegment(segment.MappedAddress, segment.MemorySize, segDataPtr);
+    }
+
+    // Deduplicate base relocations
+    std::sort(result.BaseRelocations.begin(), result.BaseRelocations.end());
+    result.BaseRelocations.erase(std::unique(result.BaseRelocations.begin(), result.BaseRelocations.end()), result.BaseRelocations.end());
+
     return result;
 }
 

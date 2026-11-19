@@ -19,6 +19,7 @@ public:
     void WritePointer(std::uint64_t address, std::uint64_t value);
     void RequireWritable(std::uint64_t address, std::uint64_t size) const;
     std::vector<PeSection> BuildSections() const;
+    const std::vector<std::uint8_t>& GetData() const { return data; }
 
 private:
     std::vector<Domain::ProgramHeader> segments;

@@ -210,8 +210,15 @@ RelinkResult RelinkerPipeline::Relink() {
         const std::int64_t jmprelType = requireExactlyOneOf(DT_OS_PLTREL, DT_PLTREL, "DT_PLTREL")
             ? getTagValue(DT_OS_PLTREL)
             : getTagValue(DT_PLTREL);
-        if (jmprelType != DT_RELA)
-            throw RelinkerException("Unsupported DT_PLTREL type: " + std::to_string(jmprelType) + "; expected DT_RELA (7)");
+        // For SCE/PS4: DT_PLTREL value 7 indicates RELA format (24 bytes per entry)
+        // Standard ELF: DT_REL = 17, DT_RELA = 18
+        if (Cli::g_isPs4Mode) {
+            if (jmprelType != 7)
+                throw RelinkerException("Unsupported DT_PLTREL type for PS4: " + std::to_string(jmprelType) + "; expected 7 (RELA format)");
+        } else {
+            if (jmprelType != DT_RELA)
+                throw RelinkerException("Unsupported DT_PLTREL type: " + std::to_string(jmprelType) + "; expected DT_RELA (18)");
+        }
         dynJmpRelOffset = readAsOffset(DT_OS_JMPREL, DT_JMPREL, "DT_JMPREL");
         if (gotSize % 24 != 0)
             throw RelinkerException("Invalid DT_PLTRELSZ value: " + std::to_string(gotSize) + " bytes; expected a multiple of 24 bytes");
@@ -319,8 +326,9 @@ RelinkResult RelinkerPipeline::Relink() {
         return definedTlsSymbolValue(symIdx, pos).has_value();
     };
 
-    auto extractRela = [&](const FileByteOffset relaOff, const ByteCount relaSize) {
-        for (ByteCount off = 0; relaSize >= relaEntSize && off <= relaSize - relaEntSize; off += relaEntSize) {
+auto extractRela = [&](const FileByteOffset relaOff, const ByteCount relaSize) {
+        constexpr std::size_t entrySize = 24;
+        for (ByteCount off = 0; relaSize >= entrySize && off <= relaSize - entrySize; off += entrySize) {
             const FileByteOffset pos = relaEntryPos(relaOff, off);
 
             std::uint64_t rOffset = 0, rInfo = 0;
@@ -352,7 +360,7 @@ RelinkResult RelinkerPipeline::Relink() {
             const auto name = readCStr(nameOff);
             if (!Cli::g_isPs4Mode && name.empty() && (raw.size() - symOff < symEntSize
                                  || std::any_of(raw.begin() + static_cast<std::ptrdiff_t>(symOff), raw.begin() + static_cast<std::ptrdiff_t>(symOff + symEntSize),
-                                                [](const std::uint8_t byte) { return byte != 0; })))
+                                                 [](const std::uint8_t byte) { return byte != 0; })))
                 throw RelinkerException("Unnamed import symbol is not a null symbol entry", symOff);
             const bool weak = (raw[symOff + 4] >> 4) == STB_WEAK;
             const bool function = (raw[symOff + 4] & 15) == STT_FUNC;
