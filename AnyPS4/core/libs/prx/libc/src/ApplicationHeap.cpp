@@ -149,7 +149,14 @@ void ApplicationHeapInitialize_nid_no_patch(const void* processParameters) {
         try {
             if (read<std::uint64_t>(processParameters, 0) < 0x40 || read<std::uint32_t>(processParameters, 8) != 0x4942524f) throw std::runtime_error("application heap: invalid process parameters");
             const auto* libcParameters = read<const void*>(processParameters, 0x38);
-            if (read<std::uint64_t>(libcParameters, 0) < 0x38) throw std::runtime_error("application heap: invalid libc parameters");
+            if (libcParameters == nullptr ||
+                read<std::uint64_t>(libcParameters, 0) < 0x38)
+            {
+                // No libc parameters in the process metadata; fall back to
+                // the default guest heap instead of aborting.
+                ApplicationHeapRegister_nid_no_patch(defaultApi().data());
+                return;
+            }
             const auto* replacement = read<const void*>(libcParameters, 0x30);
 
             // PS4 titles (especially pre-2017) use a different replacement-table layout.
