@@ -73,11 +73,7 @@ if(MINGW)
     )
 endif()
 
-# Allow asynchronous unwind tables so C++ exceptions can be delivered
-# through the Windows SEH unwinder (.pdata/.xdata). Without these, a
-# std::runtime_error thrown inside a PRX (e.g. AgcDriver::DisplayBufferSize)
-# cannot be unwound and the process crashes with "exception cannot be delivered".
-add_compile_options(-fasynchronous-unwind-tables)
+add_compile_options(-fno-asynchronous-unwind-tables)
 
 set(LIBC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/prx/libc)
 add_library(libc SHARED EXCLUDE_FROM_ALL)
