@@ -73,6 +73,12 @@ if(MINGW)
     )
 endif()
 
+set(LIBC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/prx/libc)
+add_library(libc SHARED EXCLUDE_FROM_ALL)
+set(LIBS_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+add_subdirectory(${LIBC_DIR} ${CMAKE_CURRENT_BINARY_DIR}/prx/libc)
+target_include_directories(libc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
 # libc needs asynchronous unwind tables so C++ exceptions can be delivered
 # through the Windows SEH unwinder (.pdata/.xdata). Without these, a
 # std::runtime_error or std::invalid_argument thrown inside libc.prx cannot
@@ -81,11 +87,6 @@ endif()
 # errors with this MinGW toolchain.
 target_compile_options(libc PRIVATE -fasynchronous-unwind-tables)
 
-set(LIBC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/prx/libc)
-add_library(libc SHARED EXCLUDE_FROM_ALL)
-set(LIBS_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
-add_subdirectory(${LIBC_DIR} ${CMAKE_CURRENT_BINARY_DIR}/prx/libc)
-target_include_directories(libc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 configure_windows_unwind(libc)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_options(libc PRIVATE LINKER:-z,now)
