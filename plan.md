@@ -4,11 +4,11 @@
 
 Run `Limbo.PS4-PRELUDE` past ELF entry, load assets, initialise graphics and run on Windows.
 
-## Current State (2026-11-11)
+## Current State (2026-11-16)
 
 - Control reaches the ELF entry point and the game runs for a while (heap init, allocator, C++ static init).
 - All 128 PRXs are valid PE DLLs and load when the three MinGW runtime DLLs sit next to `app.exe`.
-- With the NID-patched PRXs deployed, unresolved ELF imports dropped from 1150 to 146.
+- With the NID-patched PRXs deployed, unresolved ELF imports dropped from 1150. Static analysis of current imports.txt (756 unique NIDs) against all deployed PRX exports shows ~408 unresolved (391 against missing.txt's 714). The previously documented "146" figure is stale — it was either a runtime measurement or recorded against an earlier PRX build. The true runtime unresolved count must be determined via traced execution.
 - The process still crashes: `AgcDriver::DisplayBufferSize` (`libSceAgcDriver.prx`) throws `std::runtime_error` and the unwinder finds no unwind data for that frame; later, write faults occur in game code.
 
 ## Root Causes and Status
@@ -25,17 +25,17 @@ Run `Limbo.PS4-PRELUDE` past ELF entry, load assets, initialise graphics and run
 | 8 | VEH RIP-skip hacks and bogus `VirtualAlloc(0, 2^60)` page-0 map | [x] Removed (VEH now passes exceptions on) |
 | 9 | **Unpatched PRXs deployed** (exports not NIDs) -> 1150 unresolved imports -> `sceKernelMapDirectMemory` returned NULL -> write to `[0+0x20]` | [x] Fixed by deploying `build-full/core/libs/libs/*.prx` |
 | 10 | `AgcDriver::DisplayBufferSize` throws, no unwind data for the frame | [ ] Open (current blocker) |
-| 11 | 146 remaining unresolved imports | [ ] Open |
+| 11 | ~408 remaining unresolved imports (stale: was 146) | [ ] Open |
 | 12 | Local `VirtualAlloc` fallback in `sceKernelMapDirectMemory(2)` hides mapping failures | [ ] Review / remove |
 | 13 | `nid_db.xml` empty (0 entries) | [ ] Open |
 
 ## Next Steps (priority order)
 
-1. [ ] **VEH diagnostics**: add an env-var-gated trace (code, RIP module+offset, fault type/address, registers, bytes at RIP) in `WindowsEntryStubBuilder.cpp`; delete the unreachable skip code.
+1. [ ] **VEH diagnostics**: add an env-var-gated trace (code, RIP module+offset, fault type/address, registers, bytes at RIP) in `WindowsEntryStubBuilder.cpp`; delete the unreachable skip code. (PREREQUISITE for all other work)
 2. [ ] **AgcDriver failure**:
    - find which `DisplayBuffer` field `DisplayBufferSize` rejects (arguments come from the game's `sceVideoOut*` / `sceGnm*` calls);
    - check `.pdata`/`.xdata` coverage in `libSceAgcDriver.prx` (4976 entries, none cover RVA `0x471e`): see how the PRX is linked and whether the NID patch or section layout drops unwind data, and whether `configure_windows_unwind` applies to this target.
-3. [ ] **Remaining 146 imports**: relink without `--lazy-binding`, run `app_trace.exe` with `APS5_TRACE_CALLS=all`, name NIDs by hashing, implement or map them in the right PRX.
+3. [ ] **Remaining ~408 imports**: relink without `--lazy-binding`, run `app_trace.exe` with `APS5_TRACE_CALLS=all`, name NIDs by hashing (use nid_db.xml which has 51106 entries), implement or map them in the right PRX. Do NOT create NotImplemented stubs \u2014 resolve root cause. The 2 completely unknown NIDs are fCWdlnmB1Ks and oARLr0ca9N8.
 4. [ ] **Deploy tooling**: make `tools-fetch/main_app.py` copy the patched PRXs and the MinGW runtime DLLs; stop using the `unpatched` set.
 5. [ ] **Remove workarounds**: libkernel `VirtualAlloc` fallbacks, lazy-binding fake vtable once real paths work.
 6. [ ] **Fix `tools-fetch/reloc_diagnostic.py`** to parse program headers and `DT_RELA`/`DT_JMPREL` when section headers are absent.

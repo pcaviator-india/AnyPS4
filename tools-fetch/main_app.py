@@ -49,9 +49,17 @@ NID_PATCHER_EXE = os.path.abspath(
 SETTINGS_FILE = os.path.join(BASE_DIR, "settings.json")
 
 PRX_SOURCE_DIR = os.path.abspath(
-    os.path.join(BASE_DIR, "..", "AnyPS4", "build-full", "core", "libs", "libs", "unpatched")
+    os.path.join(BASE_DIR, "..", "AnyPS4", "build-full", "core", "libs", "libs")
 )
 PRX_SOURCE_DIR_ALT = os.path.abspath(os.path.join(BASE_DIR, "..", "libs"))
+
+# MinGW runtime DLLs that must sit next to app.exe for C++ exception handling,
+# SEH unwinding, and threading support in the PRX DLLs.
+MINGW_RUNTIME_DLLS = [
+    "libstdc++-6.dll",
+    "libgcc_s_seh-1.dll",
+    "libwinpthread-1.dll",
+]
 
 # PRX stubs copied from the build directory. All .prx files found in the
 # build source are copied to export/libs/ so that every native library

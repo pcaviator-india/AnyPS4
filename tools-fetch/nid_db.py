@@ -25,7 +25,9 @@ NID format: 11 characters from [A-Za-z0-9+-] (base64url-ish without padding)
 No automatic downloads are performed. The user must provide the database file.
 """
 
+import json
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Dict, Optional
 
@@ -123,6 +125,36 @@ class NidDatabase:
         self.loaded = True
         return count
 
+    def load_xml(self, path: Path) -> int:
+        """Load an XML-format NID database (DynlibDatabase format).
+
+        Format:
+            <?xml version="1.0"?>
+            <DynlibDatabase>
+                <Entry obf="NID" sym="name"/>
+                ...
+            </DynlibDatabase>
+
+        Returns the number of entries loaded.
+        """
+        path = Path(path)
+        tree = ET.parse(path)
+        root = tree.getroot()
+        count = 0
+        for entry in root.findall("Entry"):
+            nid = entry.get("obf")
+            name = entry.get("sym")
+            if not nid or not name:
+                continue
+            if not is_nid(nid) or not name:
+                continue
+            self.nid_to_name[nid] = name
+            self.name_to_nid[name] = nid
+            count += 1
+        self.source_path = path
+        self.loaded = True
+        return count
+
     def load(self, path: Path) -> int:
         """Auto-detect format and load a NID database file.
 
@@ -131,8 +163,11 @@ class NidDatabase:
         path = Path(path)
         if not path.exists():
             raise FileNotFoundError(f"NID database not found: {path}")
-        if path.suffix.lower() == ".json":
+        suffix = path.suffix.lower()
+        if suffix == ".json":
             return self.load_json(path)
+        if suffix == ".xml":
+            return self.load_xml(path)
         # Default to CSV for .csv, .txt, or unknown extensions
         return self.load_csv(path)
 
