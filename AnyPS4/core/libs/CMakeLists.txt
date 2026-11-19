@@ -73,7 +73,13 @@ if(MINGW)
     )
 endif()
 
-add_compile_options(-fno-asynchronous-unwind-tables)
+# libc needs asynchronous unwind tables so C++ exceptions can be delivered
+# through the Windows SEH unwinder (.pdata/.xdata). Without these, a
+# std::runtime_error or std::invalid_argument thrown inside libc.prx cannot
+# be unwound and the process crashes with "exception cannot be delivered".
+# Other PRXs keep -fno-asynchronous-unwind-tables to avoid .seh_handlerdata
+# errors with this MinGW toolchain.
+target_compile_options(libc PRIVATE -fasynchronous-unwind-tables)
 
 set(LIBC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/prx/libc)
 add_library(libc SHARED EXCLUDE_FROM_ALL)
