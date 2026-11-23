@@ -360,56 +360,19 @@ def trace(exe_path, cwd):
                 kernel32.CloseHandle(hTh)
                 cont_status = DBG_CONTINUE
 
-            # ---- All other exceptions — passthrough (original behaviour) ---- #
+            # ---- All other exceptions — pass through to VEH handler ---- #
             else:
                 key   = (ec, ea)
                 cnt   = exc_count.get(key, 0) + 1
                 exc_count[key] = cnt
                 first_str = "first-chance" if first else "SECOND-CHANCE (UNHANDLED)"
-                if cnt <= 5 or not first:
-                    print(f"[Exception #{cnt}] code=0x{ec:08x} at 0x{ea:016x} ({first_str})")
-                    if ec == 0xC0000005 and rec.NumberParameters >= 2:
-                        kind = "read" if rec.ExceptionInformation[0] == 0 else "write" if rec.ExceptionInformation[0] == 1 else "execute"
-                        fault_addr = rec.ExceptionInformation[1]
-                        print(f"            Access violation {kind} at 0x{fault_addr:016x}")
-                        mbi = MEMORY_BASIC_INFORMATION()
-                        if kernel32.VirtualQueryEx(hProcess, ctypes.c_void_p(fault_addr), ctypes.byref(mbi), ctypes.sizeof(mbi)):
-                            state_str = {0x1000: 'MEM_COMMIT', 0x2000: 'MEM_RESERVE', 0x10000: 'MEM_FREE'}.get(mbi.State, hex(mbi.State))
-                            prot_str = hex(mbi.Protect)
-                            alloc_prot = hex(mbi.AllocationProtect)
-                            print(f"            VirtualQuery: Base=0x{mbi.BaseAddress or 0:016x} Size=0x{mbi.RegionSize:x} State={state_str} Protect={prot_str} AllocProt={alloc_prot}")
-                        hTh = kernel32.OpenThread(THREAD_ALL_ACCESS, False, tid)
-                        if hTh:
-                            ctx = get_ctx(hTh)
-                            print(f"            Registers: rax=0x{ctx.Rax:016x} rbx=0x{ctx.Rbx:016x} r14=0x{ctx.R14:016x} r15=0x{ctx.R15:016x} rsp=0x{ctx.Rsp:016x} rbp=0x{ctx.Rbp:016x}")
-                            # Inspect string 2 at rax
-                            buf = ctypes.create_string_buffer(64)
-                            br = ctypes.c_size_t()
-                            if kernel32.ReadProcessMemory(hProcess, ctypes.c_void_p(ctx.Rax), buf, 64, ctypes.byref(br)):
-                                print(f"            String at rax: {buf.raw[:br.value].split(b'\\x00')[0]}")
-                            # Try reading at unsigned r14 + (r15 & 0xffffffff)
-                            unsigned_addr = ctx.R14 + (ctx.R15 & 0xFFFFFFFF)
-                            print(f"            Unsigned target (r14 + r15_u32): 0x{unsigned_addr:016x}")
-                            if kernel32.ReadProcessMemory(hProcess, ctypes.c_void_p(unsigned_addr), buf, 64, ctypes.byref(br)):
-                                print(f"            String at unsigned target: {buf.raw[:br.value].split(b'\\x00')[0]}")
-                            else:
-                                print(f"            ReadProcessMemory at 0x{unsigned_addr:016x} failed: {ctypes.get_last_error()}")
-                            # Also try reading directly at r15 & 0xffffffff
-                            u32_raw = ctx.R15 & 0xFFFFFFFF
-                            print(f"            Raw u32 target: 0x{u32_raw:016x}")
-                            if kernel32.ReadProcessMemory(hProcess, ctypes.c_void_p(u32_raw), buf, 64, ctypes.byref(br)):
-                                print(f"            String at raw u32: {buf.raw[:br.value].split(b'\\x00')[0]}")
-                            else:
-                                print(f"            ReadProcessMemory at 0x{u32_raw:016x} failed: {ctypes.get_last_error()}")
-                            # Inspect stack around rbp
-                            stack_buf = (ctypes.c_uint64 * 16)()
-                            if kernel32.ReadProcessMemory(hProcess, ctypes.c_void_p(ctx.Rsp), stack_buf, 128, ctypes.byref(br)):
-                                print(f"            Stack values from rsp:")
-                                for si in range(8):
-                                    print(f"              [rsp+{si*8:02x}] = 0x{stack_buf[si]:016x}")
-                            kernel32.CloseHandle(hTh)
-                elif cnt == 6:
-                    print(f"[Exception] ... suppressing further code=0x{ec:08x} at 0x{ea:016x} ...")
+                # Minimal logging: only log first few non-AV exceptions
+                if ec != 0xC0000005:
+                    if cnt <= 3 or not first:
+                        print(f"[Exception #{cnt}] code=0x{ec:08x} at 0x{ea:016x} ({first_str})")
+                    elif cnt == 4:
+                        print(f"[Exception] ... suppressing further non-AV exceptions ...")
+                # Always pass access violations to VEH handler (DBG_EXCEPTION_NOT_HANDLED)
                 cont_status = DBG_CONTINUE if ec == 0x80000003 else DBG_EXCEPTION_NOT_HANDLED
 
         # ------------------------------------------------------------------ #

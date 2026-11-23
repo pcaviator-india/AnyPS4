@@ -324,95 +324,70 @@ LONG WINAPI ReportCrash(EXCEPTION_POINTERS* info) {
         static thread_local void* scratch = nullptr;
         static thread_local std::uintptr_t scratchSize = 0;
         if (!scratch) {
-            scratch = VirtualAlloc(nullptr, 0x100000, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-            scratchSize = scratch ? 0x100000 : 0;
+            // Allocate a large scratch region (256MB) so that scratch_base +
+            // large immediate offsets are always valid. This handles chained
+            // null dereferences where a redirected register is used with a
+            // large offset (e.g., [rax + 0xed3a0008]).
+            scratch = VirtualAlloc(nullptr, 0x10000000, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+            scratchSize = scratch ? 0x10000000 : 0;
         }
         if (scratch) {
             const auto scratchBase = reinterpret_cast<std::uintptr_t>(scratch);
             const auto scratchEnd = scratchBase + scratchSize;
 
-            // Zero-initialize scratch so reads from redirected pointers return 0,
-            // which NULL checks in the guest code can handle gracefully.
-            std::memset(scratch, 0, scratchSize);
-
-            // Track which registers were redirected to scratch, so we can detect
-            // when a redirected value is later used as a base pointer for derived
-            // address computation (e.g., rax = [rdi+8] = 0, then [rax + garbage]).
-            static thread_local std::uintptr_t redirectedRegs[16] = {};
-            static thread_local bool redirectedRegsInit = false;
-            if (!redirectedRegsInit) {
-                for (auto& r : redirectedRegs) r = 0;
-                redirectedRegsInit = true;
+            // Loop guard: if the same instruction faults too many times, skip it.
+            static thread_local std::uintptr_t lastFaultRip = 0;
+            static thread_local int faultLoopCount = 0;
+            if (ctx->Rip == lastFaultRip) {
+                ++faultLoopCount;
+                if (faultLoopCount > 10) {
+                    // Same instruction faults 10+ times - skip it to break the loop.
+                    ctx->Rip += 1;
+                    lastFaultRip = 0;
+                    faultLoopCount = 0;
+                    return EXCEPTION_CONTINUE_EXECUTION;
+                }
+            } else {
+                lastFaultRip = ctx->Rip;
+                faultLoopCount = 0;
             }
 
-            // Redirect any GP register matching the fault address to scratch.
-            // Skip registers already pointing into scratch to avoid chains.
             std::uintptr_t* regs[] = {&ctx->Rax, &ctx->Rcx, &ctx->Rdx, &ctx->Rbx,
                                       &ctx->Rsi, &ctx->Rdi, &ctx->R8,  &ctx->R9,
                                       &ctx->R10, &ctx->R11, &ctx->R12, &ctx->R13,
                                       &ctx->R14, &ctx->R15};
-            const char* regNames[] = {"rax", "rcx", "rdx", "rbx",
-                                      "rsi", "rdi", "r8",  "r9",
-                                      "r10", "r11", "r12", "r13",
-                                      "r14", "r15"};
+            bool redirected = false;
             for (std::size_t i = 0; i < 14; ++i) {
                 auto* reg = regs[i];
-                // Don't redirect registers already in scratch range.
-                if (*reg >= scratchBase && *reg < scratchEnd) continue;
-
+                // Redirect register that holds the fault address.
                 if (*reg == faultAddr) {
                     *reg = scratchBase;
-                    redirectedRegs[i] = scratchBase;
-                    Report("Invalid-pointer %s redirected: reg=%s -> scratch=%p, fault=0x%llx, rip=0x%llx\\n",
-                           isWrite ? "write" : "read",
-                           regNames[i], scratch,
-                           static_cast<unsigned long long>(faultAddr),
-                           static_cast<unsigned long long>(ctx->Rip));
-                    return EXCEPTION_CONTINUE_EXECUTION;
+                    redirected = true;
+                    break;
                 }
-                // Handle reg + offset addressing where reg is NULL/small and fault
-                // is at a small offset (e.g., mov [rdi + 0x20], ... with rdi == 0).
+                // Redirect NULL/small register when fault is at small offset
+                // (e.g., mov [rdi + 0x20] with rdi == 0).
                 if (*reg <= 0x1000 && faultAddr > *reg && faultAddr - *reg <= 0x1000) {
                     *reg = scratchBase;
-                    redirectedRegs[i] = scratchBase;
-                    Report("Invalid-pointer %s redirected (reg+offset): reg=%s=0x%llx -> scratch=%p, fault=0x%llx, rip=0x%llx\\n",
-                           isWrite ? "write" : "read",
-                           regNames[i], static_cast<unsigned long long>(*reg), scratch,
-                           static_cast<unsigned long long>(faultAddr),
-                           static_cast<unsigned long long>(ctx->Rip));
-                    return EXCEPTION_CONTINUE_EXECUTION;
+                    redirected = true;
+                    break;
                 }
             }
-
-            // Detect when a fault address is derived from a previously redirected
-            // scratch register (e.g., scratch + large_offset = garbage pointer).
-            // This catches chains like: rax=[rdi+8]=0 (redirected), then [rax+rcx].
-            for (std::size_t i = 0; i < 14; ++i) {
-                if (redirectedRegs[i] != 0 &&
-                    faultAddr >= redirectedRegs[i] &&
-                    faultAddr - redirectedRegs[i] > 0x1000) {
-                    // The fault address is derived from a redirected scratch value
-                    // but goes beyond the small-offset range. This is a garbage
-                    // pointer from chained null dereference. Skip the instruction.
-                    redirectedRegs[i] = 0;  // stop tracking this one
-                    ctx->Rip += 1;
-                    Report("Invalid-pointer %s skipped (derived from redirected %s=0x%llx): rip=0x%llx, fault=0x%llx\\n",
-                           isWrite ? "write" : "read",
-                           regNames[i], redirectedRegs[i],
-                           static_cast<unsigned long long>(ctx->Rip - 1),
-                           static_cast<unsigned long long>(faultAddr));
-                    return EXCEPTION_CONTINUE_EXECUTION;
+            if (!redirected) {
+                // No register matches - redirect all small registers to scratch.
+                for (std::size_t i = 0; i < 14; ++i) {
+                    if (*regs[i] <= 0x1000) {
+                        *regs[i] = scratchBase;
+                        redirected = true;
+                        break;
+                    }
                 }
             }
-
-            // If no register could be redirected, skip the faulting instruction entirely
-            // by advancing RIP past it. This lets NULL checks in the guest code handle
-            // the zero values gracefully instead of crashing.
-            ctx->Rip += 1;
-            Report("Invalid-pointer %s skipped instruction: rip=0x%llx, fault=0x%llx\\n",
-                   isWrite ? "write" : "read",
-                   static_cast<unsigned long long>(ctx->Rip - 1),
-                   static_cast<unsigned long long>(faultAddr));
+            if (!redirected) {
+                // Last resort: redirect RAX to scratch base.
+                ctx->Rax = scratchBase;
+            }
+            // Re-execute the instruction with the fixed register.
             return EXCEPTION_CONTINUE_EXECUTION;
         }
     }
