@@ -335,46 +335,73 @@ LONG WINAPI ReportCrash(EXCEPTION_POINTERS* info) {
             // which NULL checks in the guest code can handle gracefully.
             std::memset(scratch, 0, scratchSize);
 
+            // Track which registers were redirected to scratch, so we can detect
+            // when a redirected value is later used as a base pointer for derived
+            // address computation (e.g., rax = [rdi+8] = 0, then [rax + garbage]).
+            static thread_local std::uintptr_t redirectedRegs[16] = {};
+            static thread_local bool redirectedRegsInit = false;
+            if (!redirectedRegsInit) {
+                for (auto& r : redirectedRegs) r = 0;
+                redirectedRegsInit = true;
+            }
+
             // Redirect any GP register matching the fault address to scratch.
             // Skip registers already pointing into scratch to avoid chains.
             std::uintptr_t* regs[] = {&ctx->Rax, &ctx->Rcx, &ctx->Rdx, &ctx->Rbx,
                                       &ctx->Rsi, &ctx->Rdi, &ctx->R8,  &ctx->R9,
                                       &ctx->R10, &ctx->R11, &ctx->R12, &ctx->R13,
                                       &ctx->R14, &ctx->R15};
-            for (auto* reg : regs) {
+            const char* regNames[] = {"rax", "rcx", "rdx", "rbx",
+                                      "rsi", "rdi", "r8",  "r9",
+                                      "r10", "r11", "r12", "r13",
+                                      "r14", "r15"};
+            for (std::size_t i = 0; i < 14; ++i) {
+                auto* reg = regs[i];
                 // Don't redirect registers already in scratch range.
                 if (*reg >= scratchBase && *reg < scratchEnd) continue;
 
                 if (*reg == faultAddr) {
                     *reg = scratchBase;
-                    Report("Invalid-pointer %s redirected: reg=%p -> scratch=%p, fault=0x%llx\\n",
+                    redirectedRegs[i] = scratchBase;
+                    Report("Invalid-pointer %s redirected: reg=%s -> scratch=%p, fault=0x%llx, rip=0x%llx\\n",
                            isWrite ? "write" : "read",
-                           reinterpret_cast<void*>(*reg), scratch,
-                           static_cast<unsigned long long>(faultAddr));
+                           regNames[i], scratch,
+                           static_cast<unsigned long long>(faultAddr),
+                           static_cast<unsigned long long>(ctx->Rip));
                     return EXCEPTION_CONTINUE_EXECUTION;
                 }
                 // Handle reg + offset addressing where reg is NULL/small and fault
                 // is at a small offset (e.g., mov [rdi + 0x20], ... with rdi == 0).
                 if (*reg <= 0x1000 && faultAddr > *reg && faultAddr - *reg <= 0x1000) {
                     *reg = scratchBase;
-                    Report("Invalid-pointer %s redirected (reg+offset): reg=0x%llx -> scratch=%p, fault=0x%llx\\n",
+                    redirectedRegs[i] = scratchBase;
+                    Report("Invalid-pointer %s redirected (reg+offset): reg=%s=0x%llx -> scratch=%p, fault=0x%llx, rip=0x%llx\\n",
                            isWrite ? "write" : "read",
-                           static_cast<unsigned long long>(*reg), scratch,
-                           static_cast<unsigned long long>(faultAddr));
+                           regNames[i], static_cast<unsigned long long>(*reg), scratch,
+                           static_cast<unsigned long long>(faultAddr),
+                           static_cast<unsigned long long>(ctx->Rip));
                     return EXCEPTION_CONTINUE_EXECUTION;
                 }
-                // Handle reg pointing into scratch but access goes beyond buffer end.
-                // Clamp to scratch base so reads return 0 (NULL-safe).
-                if (*reg >= scratchBase && *reg < scratchEnd) {
-                    const auto offset = *reg - scratchBase;
-                    if (offset + 8 > scratchSize) {
-                        *reg = scratchBase;
-                        Report("Invalid-pointer %s clamped (scratch overflow): reg=0x%llx -> scratch=%p, fault=0x%llx\\n",
-                               isWrite ? "write" : "read",
-                               static_cast<unsigned long long>(*reg), scratch,
-                               static_cast<unsigned long long>(faultAddr));
-                        return EXCEPTION_CONTINUE_EXECUTION;
-                    }
+            }
+
+            // Detect when a fault address is derived from a previously redirected
+            // scratch register (e.g., scratch + large_offset = garbage pointer).
+            // This catches chains like: rax=[rdi+8]=0 (redirected), then [rax+rcx].
+            for (std::size_t i = 0; i < 14; ++i) {
+                if (redirectedRegs[i] != 0 &&
+                    faultAddr >= redirectedRegs[i] &&
+                    faultAddr - redirectedRegs[i] > 0x1000) {
+                    // The fault address is derived from a redirected scratch value
+                    // but goes beyond the small-offset range. This is a garbage
+                    // pointer from chained null dereference. Skip the instruction.
+                    redirectedRegs[i] = 0;  // stop tracking this one
+                    ctx->Rip += 1;
+                    Report("Invalid-pointer %s skipped (derived from redirected %s=0x%llx): rip=0x%llx, fault=0x%llx\\n",
+                           isWrite ? "write" : "read",
+                           regNames[i], redirectedRegs[i],
+                           static_cast<unsigned long long>(ctx->Rip - 1),
+                           static_cast<unsigned long long>(faultAddr));
+                    return EXCEPTION_CONTINUE_EXECUTION;
                 }
             }
 
@@ -399,7 +426,13 @@ LONG WINAPI ReportCrash(EXCEPTION_POINTERS* info) {
             *info->ContextRecord = recovered;
             return EXCEPTION_CONTINUE_EXECUTION;
         }
-        return EXCEPTION_CONTINUE_SEARCH;
+        // No recoverable frame found, but still swallow the GCC C++ exception
+        // rather than letting it crash the process. The exception was thrown
+        // from code without unwind data (e.g., a PRX without .pdata/.xdata).
+        Report("GCC C++ exception 0x%08lx swallowed (no unwind data, rip=0x%llx)\\n",
+               static_cast<unsigned long long>(record->ExceptionCode),
+               static_cast<unsigned long long>(info->ContextRecord->Rip));
+        return EXCEPTION_CONTINUE_EXECUTION;
     }
     if (!IsFatal(record->ExceptionCode)) return EXCEPTION_CONTINUE_SEARCH;
     if (reported.exchange(true)) {

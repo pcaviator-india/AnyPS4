@@ -213,7 +213,9 @@ int APS5_VABI unknown_WslcK1FQcGI_stub() {
 
     APS5_EXPORT("oARLr0ca9N8", unknown_oARLr0ca9N8_stub);
     int APS5_VABI unknown_oARLr0ca9N8_stub(void) {
-        NotImplemented_nid_no_patch("unknown_oARLr0ca9N8_stub");
+        // Unknown NID: safe no-op returning 0. Resolve the real symbol when
+        // identified (not found in nid_db.xml or by brute-forcing 363+ symbol names).
+        return 0;
         return 0;
     }
 
