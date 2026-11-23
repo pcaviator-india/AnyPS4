@@ -133,8 +133,15 @@ void ApplicationHeapRegister_nid_no_patch(void* const* api) {
     if (std::all_of(replacement.begin(), replacement.end(), [](const void* entry) { return entry == nullptr; })) {
         replacement = defaultApi();
     } else {
-        for (std::size_t index = 0; index < 7; ++index) {
+        // Entries 0-3 (allocate, free, calloc, reallocate) are strictly required.
+        // Entries 4-6 (align, realign, posixAlign) are optional on PS4 titles that
+        // only provide the basic four-function API; fall back to the default wrappers.
+        for (std::size_t index = 0; index < 4; ++index) {
             if (replacement[index] == nullptr) throw std::invalid_argument("application heap: incomplete allocator API");
+        }
+        const auto defaults = defaultApi();
+        for (std::size_t index = 4; index < 7; ++index) {
+            if (replacement[index] == nullptr) replacement[index] = defaults[index];
         }
     }
     std::lock_guard lock(heapMutex);

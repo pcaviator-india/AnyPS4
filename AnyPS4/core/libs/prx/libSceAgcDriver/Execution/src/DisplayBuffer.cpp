@@ -121,10 +121,17 @@ void traceDisplayKeys(const DisplayBuffer& buffer, const std::uint8_t* keys, std
 
 }
 
+// Mask off the SRGB/colorimetry flag bit (0x0800000000000000) in addition to the unorm bit.
+// PS4 SDK format 0x88000000 (B8G8R8A8_SRGB) is shifted to 0x8800000000000000 by Buffer.cpp; the
+// colorimetry bit does not change the memory layout so we treat it as equivalent to the linear variant.
+constexpr std::uint64_t PixelFormatSrgbBit = 0x0800000000000000ull;
+
 std::size_t DisplayBufferSize(const DisplayBuffer& buffer) {
     require(buffer.width != 0 && buffer.height != 0 && buffer.width <= 16384 && buffer.height <= 16384, "VideoOut: invalid display buffer dimensions");
     const bool halfFloat = DisplayHalfFloat(buffer.pixelFormat);
-    if (!halfFloat && !DisplayPq(buffer.pixelFormat) && baseFormat(buffer.pixelFormat) != PixelFormatB8G8R8A8 && baseFormat(buffer.pixelFormat) != PixelFormatR8G8B8A8) {
+    // Strip both the unorm (10-bit) bit and the SRGB/colorimetry bit before comparing the base format.
+    const auto pixelFormatBase = baseFormat(buffer.pixelFormat) & ~PixelFormatSrgbBit;
+    if (!halfFloat && !DisplayPq(buffer.pixelFormat) && pixelFormatBase != PixelFormatB8G8R8A8 && pixelFormatBase != PixelFormatR8G8B8A8) {
         char message[96];
         std::snprintf(message, sizeof(message), "VideoOut: unsupported display pixel format 0x%016llx", static_cast<unsigned long long>(buffer.pixelFormat));
         throw std::runtime_error(message);

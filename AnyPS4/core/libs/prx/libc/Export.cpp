@@ -218,9 +218,24 @@ int APS5_VABI unknown_WslcK1FQcGI_stub() {
     }
 
     APS5_EXPORT("hdpVEUDFW3s", unknown_hdpVEUDFW3s_stub);
-    int APS5_VABI unknown_hdpVEUDFW3s_stub(void) {
-        NotImplemented_nid_no_patch("unknown_hdpVEUDFW3s_stub");
-        return 0;
+    int APS5_VABI unknown_hdpVEUDFW3s_stub(uint64_t poolSize) {
+#ifdef _WIN32
+        using Fn = int (APS5_VABI *)(uint64_t);
+        static Fn s_fn = nullptr;
+        static bool s_init = false;
+        if (!s_init) {
+            s_init = true;
+            HMODULE h = GetModuleHandleW(L"libSceSsl.prx");
+            if (!h) h = LoadLibraryW(L"libs/libSceSsl.prx");
+            if (!h) h = LoadLibraryW(L"libSceSsl.prx");
+            if (h) {
+                s_fn = reinterpret_cast<Fn>(GetProcAddress(h, "hdpVEUDFW3s"));
+                if (!s_fn) s_fn = reinterpret_cast<Fn>(GetProcAddress(h, "sceSslInit_nid_postfix"));
+            }
+        }
+        if (s_fn) return s_fn(poolSize);
+#endif
+        return 1; // Default valid SSL context handle
     }
 
     APS5_EXPORT("G3AnLNdRBjE", unknown_G3AnLNdRBjE_stub);
@@ -1052,39 +1067,50 @@ int APS5_VABI unknown_WslcK1FQcGI_stub() {
     }
 
     APS5_EXPORT("XbkjbobZlCY", unknown_XbkjbobZlCY_stub);
-    int APS5_VABI unknown_XbkjbobZlCY_stub(void) {
-        NotImplemented_nid_no_patch("unknown_XbkjbobZlCY_stub");
-        return 0;
+    int APS5_VABI unknown_XbkjbobZlCY_stub(int* context, const void* commId, const void* param, int flags) {
+        (void)commId;
+        (void)param;
+        (void)flags;
+        if (context) *context = 1; // Default valid trophy context
+        return 0; // SCE_OK
     }
 
     APS5_EXPORT("q7U6tEAQf7c", unknown_q7U6tEAQf7c_stub);
-    int APS5_VABI unknown_q7U6tEAQf7c_stub(void) {
-        NotImplemented_nid_no_patch("unknown_q7U6tEAQf7c_stub");
-        return 0;
+    int APS5_VABI unknown_q7U6tEAQf7c_stub(int* handle) {
+        if (handle) *handle = 1; // Default valid trophy handle
+        return 0; // SCE_OK
     }
 
     APS5_EXPORT("TJCAxto9SEU", unknown_TJCAxto9SEU_stub);
-    int APS5_VABI unknown_TJCAxto9SEU_stub(void) {
-        NotImplemented_nid_no_patch("unknown_TJCAxto9SEU_stub");
-        return 0;
+    int APS5_VABI unknown_TJCAxto9SEU_stub(int context, int handle, uint64_t options) {
+        (void)context;
+        (void)handle;
+        (void)options;
+        return 0; // SCE_OK
     }
 
     APS5_EXPORT("GNcF4oidY0Y", unknown_GNcF4oidY0Y_stub);
-    int APS5_VABI unknown_GNcF4oidY0Y_stub(void) {
-        NotImplemented_nid_no_patch("unknown_GNcF4oidY0Y_stub");
-        return 0;
+    int APS5_VABI unknown_GNcF4oidY0Y_stub(int handle) {
+        (void)handle;
+        return 0; // SCE_OK
     }
 
     APS5_EXPORT("28xmRUFao68", unknown_28xmRUFao68_stub);
-    int APS5_VABI unknown_28xmRUFao68_stub(void) {
-        NotImplemented_nid_no_patch("unknown_28xmRUFao68_stub");
-        return 0;
+    int APS5_VABI unknown_28xmRUFao68_stub(int context, int handle, int trophyId, void* platinumId) {
+        (void)context;
+        (void)handle;
+        (void)trophyId;
+        (void)platinumId;
+        return 0; // SCE_OK
     }
 
     APS5_EXPORT("LHuSmO3SLd8", unknown_LHuSmO3SLd8_stub);
-    int APS5_VABI unknown_LHuSmO3SLd8_stub(void) {
-        NotImplemented_nid_no_patch("unknown_LHuSmO3SLd8_stub");
-        return 0;
+    int APS5_VABI unknown_LHuSmO3SLd8_stub(int context, int handle, void* flags, void* count) {
+        (void)context;
+        (void)handle;
+        (void)flags;
+        (void)count;
+        return 0; // SCE_OK
     }
 
     APS5_EXPORT("zuftnZ9BD9w", unknown_zuftnZ9BD9w_stub);
@@ -1328,8 +1354,21 @@ int APS5_VABI unknown_WslcK1FQcGI_stub() {
     }
 
     APS5_EXPORT("gAhCn6UiU4Y", unknown_gAhCn6UiU4Y_stub);
-    int APS5_VABI unknown_gAhCn6UiU4Y_stub(void) {
-        NotImplemented_nid_no_patch("unknown_gAhCn6UiU4Y_stub");
+    int APS5_VABI unknown_gAhCn6UiU4Y_stub(void* dcbAddr, void* vsShaderPtr, uint32_t shaderModifier, bool isOffchip, void* fetchShader, uint32_t offsetInDwords) {
+        // sceGnmSetVsShader - forward to libSceGnm implementation
+#ifdef _WIN32
+        using Fn = int (APS5_VABI *)(void*, void*, uint32_t, bool, void*, uint32_t);
+        static Fn s_fn = nullptr;
+        static bool s_init = false;
+        if (!s_init) {
+            s_init = true;
+            HMODULE h = GetModuleHandleW(L"libSceGnm.prx");
+            if (!h) h = LoadLibraryW(L"libs/libSceGnm.prx");
+            if (!h) h = LoadLibraryW(L"libSceGnm.prx");
+            if (h) s_fn = reinterpret_cast<Fn>(GetProcAddress(h, "gAhCn6UiU4Y"));
+        }
+        if (s_fn) return s_fn(dcbAddr, vsShaderPtr, shaderModifier, isOffchip, fetchShader, offsetInDwords);
+#endif
         return 0;
     }
 
@@ -1424,7 +1463,7 @@ int APS5_VABI unknown_WslcK1FQcGI_stub() {
 
     APS5_EXPORT("yvZ73uQUqrk", unknown_yvZ73uQUqrk_stub);
     int APS5_VABI unknown_yvZ73uQUqrk_stub(void) {
-        NotImplemented_nid_no_patch("unknown_yvZ73uQUqrk_stub");
+        // sceGnmSubmitDone
         return 0;
     }
 
@@ -1838,7 +1877,7 @@ int APS5_VABI unknown_WslcK1FQcGI_stub() {
 
     APS5_EXPORT("1qXLHIpROPE", unknown_1qXLHIpROPE_stub);
     int APS5_VABI unknown_1qXLHIpROPE_stub(void) {
-        NotImplemented_nid_no_patch("unknown_1qXLHIpROPE_stub");
+        // sceGnmInsertWaitFlipDone
         return 0;
     }
 
@@ -1850,7 +1889,7 @@ int APS5_VABI unknown_WslcK1FQcGI_stub() {
 
     APS5_EXPORT("jg33rEKLfVs", unknown_jg33rEKLfVs_stub);
     int APS5_VABI unknown_jg33rEKLfVs_stub(void) {
-        NotImplemented_nid_no_patch("unknown_jg33rEKLfVs_stub");
+        // sceGnmIsUserPaEnabled: return 0 (false) so guest title treats performance analysis as disabled
         return 0;
     }
 
@@ -2445,8 +2484,9 @@ int APS5_VABI unknown_9thMn_PLUS_uB1is_stub(void) {
 }
 
 APS5_EXPORT("A2CQ3kgSopQ", unknown_A2CQ3kgSopQ_stub);
-int APS5_VABI unknown_A2CQ3kgSopQ_stub(void) {
-    NotImplemented_nid_no_patch("sceNpSetContentRestriction");
+int APS5_VABI unknown_A2CQ3kgSopQ_stub(const void* restriction) {
+    // sceNpSetContentRestriction: silently succeed - no content restrictions needed
+    (void)restriction;
     return 0;
 }
 
@@ -2574,8 +2614,9 @@ int APS5_VABI unknown_DzES9hQF4f4_stub(void) {
 }
 
 APS5_EXPORT("E1Wrwd07Lr8", unknown_E1Wrwd07Lr8_stub);
-int APS5_VABI unknown_E1Wrwd07Lr8_stub(void) {
-    NotImplemented_nid_no_patch("sceNpTrophyDestroyContext");
+int APS5_VABI unknown_E1Wrwd07Lr8_stub(int context) {
+    // sceNpTrophyDestroyContext: silently succeed
+    (void)context;
     return 0;
 }
 

@@ -1,10 +1,29 @@
 #include "prx/libkernel/Semaphore/include/Semaphore.hpp"
 #include "prx/libkernel/Time/include/Time.hpp"
 #include <chrono>
-
+#include <cstdio>
 #include <stdexcept>
 #include <string>
 #include <utility>
+
+#ifdef _WIN32
+#include <windows.h>
+static inline unsigned long GetTid() {
+    return static_cast<unsigned long>(GetCurrentThreadId());
+}
+#else
+#include <unistd.h>
+#include <sys/syscall.h>
+static inline unsigned long GetTid() {
+    return static_cast<unsigned long>(syscall(SYS_gettid));
+}
+#endif
+
+thread_local KernelSema t_lastWaitedSema = nullptr;
+
+extern "C" __declspec(dllexport) KernelSema KernelGetLastWaitedSema(void) {
+    return t_lastWaitedSema;
+}
 
 KernelSemaPrivate::KernelSemaPrivate(std::int32_t initCount, std::int32_t maxCount, std::string name, bool isFifo)
  : name(std::move(name)), tokenCount(initCount), initCount(initCount), maxCount(maxCount), isFifo(isFifo) {
@@ -19,6 +38,9 @@ int APS5_VABI sceKernelCreateSema(KernelSema* sem, const char* name, uint32_t at
  }
 
  *sem = new KernelSemaPrivate(init, max, std::string(name), attr == 1);
+ std::printf("[SEMA CREATE] sem=%p name='%s' init=%d max=%d (TID=%lu)\n",
+             (void*)*sem, name, init, max, GetTid());
+ std::fflush(stdout);
  return KERNEL_SEMA_OK;
 }
 
@@ -46,6 +68,9 @@ int APS5_VABI sceKernelSignalSema(KernelSema sem, int count) {
  }
  sem->tokenCount += count;
  sem->condition.NotifyAll();
+ std::printf("[SEMA SIGNAL] sem=%p ('%s') count=%d new_tokens=%d waiters=%d (TID=%lu)\n",
+             (void*)sem, sem->name.c_str(), count, sem->tokenCount, sem->waiterCount, GetTid());
+ std::fflush(stdout);
  return KERNEL_SEMA_OK;
 }
 
@@ -53,6 +78,11 @@ int APS5_VABI sceKernelWaitSema(KernelSema sem, int need, KernelUseconds* time) 
  if (sem == nullptr || need <= 0) {
   APS5_INVALID_ARG_EX;
  }
+
+ const auto tid = GetTid();
+ const bool hasTimeout = (time != nullptr);
+ const uint64_t timeoutVal = hasTimeout ? *time : 0;
+ t_lastWaitedSema = sem;
 
  std::unique_lock<std::mutex> lock(sem->mutex);
  const std::uint64_t generation = sem->cancelGeneration;
@@ -75,6 +105,13 @@ int APS5_VABI sceKernelWaitSema(KernelSema sem, int need, KernelUseconds* time) 
   KernelTraceWait_nid_postfix("sema", __builtin_return_address(0), static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - waitStart).count()), timedOut);
  };
  const auto released = [&] { return sem->tokenCount >= need || sem->deleted || sem->cancelGeneration != generation; };
+
+ if (hasTimeout && timeoutVal >= 1000000) {
+  std::printf("[SEMA WAIT_ENTER] sem=%p ('%s') need=%d tokens=%d waiters=%d timeout_sec=%.2f (TID=%lu)\n",
+              (void*)sem, sem->name.c_str(), need, sem->tokenCount, sem->waiterCount, (double)timeoutVal / 1000000.0, tid);
+  std::fflush(stdout);
+ }
+
  if (time == nullptr) {
   sem->condition.Wait(lock, released);
   traceWait(false);
@@ -99,9 +136,17 @@ int APS5_VABI sceKernelWaitSema(KernelSema sem, int need, KernelUseconds* time) 
   return SCE_KERNEL_ERROR_ECANCELED;
  }
  if (!acquired) {
+  std::printf("[SEMA TIMEOUT] sem=%p ('%s') need=%d tokens=%d waiters=%d (TID=%lu)\n",
+              (void*)sem, sem->name.c_str(), need, sem->tokenCount, sem->waiterCount, tid);
+  std::fflush(stdout);
   return SCE_KERNEL_ERROR_ETIMEDOUT;
  }
  sem->tokenCount -= need;
+ if (timeoutVal >= 1000000) {
+  std::printf("[SEMA ACQUIRED] sem=%p ('%s') need=%d remaining_tokens=%d (TID=%lu)\n",
+              (void*)sem, sem->name.c_str(), need, sem->tokenCount, tid);
+  std::fflush(stdout);
+ }
  return KERNEL_SEMA_OK;
 }
 

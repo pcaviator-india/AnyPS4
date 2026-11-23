@@ -1146,6 +1146,7 @@ class App:
         dll_found = False
         for dll_dir in [
             r"C:/winlibs/mingw64/bin",
+            r"C:/msys64/ucrt64/bin",
             os.path.join(BASE_DIR, "mingw15", "mingw64", "bin"),
             os.path.join(BASE_DIR, "mingw16", "mingw64", "bin"),
             os.path.abspath(os.path.join(BASE_DIR, "..", "mingw16", "mingw64", "bin")),
@@ -1403,6 +1404,7 @@ class App:
         self._log("[5/5] Copying runtime DLLs...")
         mingw_candidates = [
             r"C:/winlibs/mingw64/bin",
+            r"C:/msys64/ucrt64/bin",
             os.path.join(BASE_DIR, "mingw15", "mingw64", "bin"),
             os.path.join(BASE_DIR, "mingw16", "mingw64", "bin"),
             os.path.abspath(os.path.join(BASE_DIR, "..", "mingw16", "mingw64", "bin")),

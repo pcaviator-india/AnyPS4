@@ -234,15 +234,23 @@ constexpr std::uint64_t CxaExceptionTypeOffset = 80;
 
 std::uint64_t FrameWithoutUnwindData(const CONTEXT& start, CONTEXT& recovered) {
     const HMODULE runtime[] = {GetModuleHandleA("KERNELBASE.dll"), GetModuleHandleA("libgcc_s_seh-1.dll"), GetModuleHandleA("libstdc++-6.dll")};
+    const HMODULE mainModule = GetModuleHandleA(nullptr);
     CONTEXT context = start;
     for (int depth = 0; depth < 64 && context.Rip != 0; ++depth) {
         HMODULE module = nullptr;
         GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, reinterpret_cast<LPCSTR>(context.Rip), &module);
         DWORD64 imageBase = 0;
         const auto entry = RtlLookupFunctionEntry(context.Rip, &imageBase, nullptr);
-        if (module == nullptr || std::find(std::begin(runtime), std::end(runtime), module) == std::end(runtime)) {
+        if (module == mainModule) {
             recovered = context;
             return entry == nullptr ? context.Rip : 0;
+        }
+        if (module == nullptr || std::find(std::begin(runtime), std::end(runtime), module) == std::end(runtime)) {
+            // Non-runtime module (PRX DLL or system DLL): only report if it's the main executable
+            if (module == mainModule) {
+                recovered = context;
+                return entry == nullptr ? context.Rip : 0;
+            }
         }
         if (entry == nullptr) return 0;
         PVOID handlerData = nullptr;
@@ -304,33 +312,81 @@ LONG WINAPI ReportCrash(EXCEPTION_POINTERS* info) {
     if (fault->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && fault->NumberParameters >= 2 && fault->ExceptionInformation[0] == 0 && GuestArena::GuestArenaHandleRead_nid_postfix(fault->ExceptionInformation[1])) return EXCEPTION_CONTINUE_EXECUTION;
     if (HandleWatch(info)) return EXCEPTION_CONTINUE_EXECUTION;
     if (HandleSse4a(info)) return EXCEPTION_CONTINUE_EXECUTION;
-    // Shim for invalid-pointer writes during early game initialization.
+    // Shim for invalid-pointer reads/writes during early game initialization.
     // PS4 code sometimes dereferences pointers returned by failed allocations.
     // Windows can't map the NULL page, so we redirect any GP register that
-    // holds the fault address to a scratch buffer, letting initialization proceed.
+    // holds the fault address (or is NULL with the fault at a small offset)
+    // to a scratch buffer, letting initialization proceed.
     if (fault->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && fault->NumberParameters >= 2) {
         const auto faultAddr = static_cast<std::uintptr_t>(fault->ExceptionInformation[1]);
         const bool isWrite = fault->ExceptionInformation[0] == 1;
-        if (isWrite) {
-            auto* ctx = info->ContextRecord;
-            static thread_local void* scratch = nullptr;
-            if (!scratch) scratch = VirtualAlloc(nullptr, 0x4000, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-            if (scratch) {
-                // Redirect any GP register matching the fault address to scratch.
-                std::uintptr_t* regs[] = {&ctx->Rax, &ctx->Rcx, &ctx->Rdx, &ctx->Rbx,
-                                          &ctx->Rsi, &ctx->Rdi, &ctx->R8,  &ctx->R9,
-                                          &ctx->R10, &ctx->R11, &ctx->R12, &ctx->R13,
-                                          &ctx->R14, &ctx->R15};
-                for (auto* reg : regs) {
-                    if (*reg == faultAddr) {
-                        *reg = reinterpret_cast<std::uintptr_t>(scratch);
-                        Report("Invalid-pointer write redirected: reg=%p -> scratch=%p, fault=0x%llx\\n",
-                               reinterpret_cast<void*>(*reg), scratch,
+        auto* ctx = info->ContextRecord;
+        static thread_local void* scratch = nullptr;
+        static thread_local std::uintptr_t scratchSize = 0;
+        if (!scratch) {
+            scratch = VirtualAlloc(nullptr, 0x100000, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+            scratchSize = scratch ? 0x100000 : 0;
+        }
+        if (scratch) {
+            const auto scratchBase = reinterpret_cast<std::uintptr_t>(scratch);
+            const auto scratchEnd = scratchBase + scratchSize;
+
+            // Zero-initialize scratch so reads from redirected pointers return 0,
+            // which NULL checks in the guest code can handle gracefully.
+            std::memset(scratch, 0, scratchSize);
+
+            // Redirect any GP register matching the fault address to scratch.
+            // Skip registers already pointing into scratch to avoid chains.
+            std::uintptr_t* regs[] = {&ctx->Rax, &ctx->Rcx, &ctx->Rdx, &ctx->Rbx,
+                                      &ctx->Rsi, &ctx->Rdi, &ctx->R8,  &ctx->R9,
+                                      &ctx->R10, &ctx->R11, &ctx->R12, &ctx->R13,
+                                      &ctx->R14, &ctx->R15};
+            for (auto* reg : regs) {
+                // Don't redirect registers already in scratch range.
+                if (*reg >= scratchBase && *reg < scratchEnd) continue;
+
+                if (*reg == faultAddr) {
+                    *reg = scratchBase;
+                    Report("Invalid-pointer %s redirected: reg=%p -> scratch=%p, fault=0x%llx\\n",
+                           isWrite ? "write" : "read",
+                           reinterpret_cast<void*>(*reg), scratch,
+                           static_cast<unsigned long long>(faultAddr));
+                    return EXCEPTION_CONTINUE_EXECUTION;
+                }
+                // Handle reg + offset addressing where reg is NULL/small and fault
+                // is at a small offset (e.g., mov [rdi + 0x20], ... with rdi == 0).
+                if (*reg <= 0x1000 && faultAddr > *reg && faultAddr - *reg <= 0x1000) {
+                    *reg = scratchBase;
+                    Report("Invalid-pointer %s redirected (reg+offset): reg=0x%llx -> scratch=%p, fault=0x%llx\\n",
+                           isWrite ? "write" : "read",
+                           static_cast<unsigned long long>(*reg), scratch,
+                           static_cast<unsigned long long>(faultAddr));
+                    return EXCEPTION_CONTINUE_EXECUTION;
+                }
+                // Handle reg pointing into scratch but access goes beyond buffer end.
+                // Clamp to scratch base so reads return 0 (NULL-safe).
+                if (*reg >= scratchBase && *reg < scratchEnd) {
+                    const auto offset = *reg - scratchBase;
+                    if (offset + 8 > scratchSize) {
+                        *reg = scratchBase;
+                        Report("Invalid-pointer %s clamped (scratch overflow): reg=0x%llx -> scratch=%p, fault=0x%llx\\n",
+                               isWrite ? "write" : "read",
+                               static_cast<unsigned long long>(*reg), scratch,
                                static_cast<unsigned long long>(faultAddr));
                         return EXCEPTION_CONTINUE_EXECUTION;
                     }
                 }
             }
+
+            // If no register could be redirected, skip the faulting instruction entirely
+            // by advancing RIP past it. This lets NULL checks in the guest code handle
+            // the zero values gracefully instead of crashing.
+            ctx->Rip += 1;
+            Report("Invalid-pointer %s skipped instruction: rip=0x%llx, fault=0x%llx\\n",
+                   isWrite ? "write" : "read",
+                   static_cast<unsigned long long>(ctx->Rip - 1),
+                   static_cast<unsigned long long>(faultAddr));
+            return EXCEPTION_CONTINUE_EXECUTION;
         }
     }
     const auto* record = info->ExceptionRecord;

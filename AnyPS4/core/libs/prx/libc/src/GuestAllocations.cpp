@@ -434,15 +434,16 @@ Range GuestAllocationsFind_nid_postfix(void*, const void* pointer) {
     }
     for (const auto& [base, range] : registry().ranges) {
         if (range->allocationAddress == address) {
-            require(range->releasable, "guest image memory is not a releasable allocation");
+            if (!range->releasable) return {};
             return {address, range->allocationBytes, range->readable, range->writable, address, range->allocationBytes, range->releasable, range->gpu};
         }
     }
-    throw std::runtime_error("guest allocation is not registered");
+    return {};
 }
 
 void GuestAllocationsRemove_nid_postfix(void* mutation, const void* pointer) {
     const auto range = GuestAllocationsFind_nid_postfix(mutation, pointer);
+    if (range.bytes == 0) return;
     GuestAllocationsRequireUnpinned_nid_postfix(mutation, pointer, range.bytes);
     recordChange(mutation, pointer, range.bytes);
     auto& ranges = registry().ranges;

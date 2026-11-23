@@ -18,6 +18,7 @@
 #include "prx/libc/include/WindowsFormatting.hpp"
 
 #ifdef _WIN32
+#include <windows.h>
 #include "prx/libc/include/WindowsScanning.hpp"
 #endif
 
@@ -302,6 +303,24 @@ int APS5_VABI fscanf_nid_postfix(FileStream* stream, const char* format, ...) {
 int APS5_VABI printf_nid_postfix(const char* format, ...) {
     __builtin_sysv_va_list args;
     __builtin_sysv_va_start(args, format);
+    if (format && std::strstr(format, "blocked on semaphore")) {
+        int sec = 0;
+        sec = __builtin_va_arg(args, int);
+        __builtin_sysv_va_end(args);
+        using GetLastSemaFn = void* (*)(void);
+        static GetLastSemaFn s_getLastSema = nullptr;
+        static bool s_getLastSemaResolved = false;
+        if (!s_getLastSemaResolved) {
+            s_getLastSemaResolved = true;
+            HMODULE hk = GetModuleHandleW(L"libkernel.prx");
+            if (hk) s_getLastSema = reinterpret_cast<GetLastSemaFn>(GetProcAddress(hk, "KernelGetLastWaitedSema"));
+        }
+        void* lastSem = s_getLastSema ? s_getLastSema() : nullptr;
+        int res = std::printf("Warning, blocked on semaphore for %d seconds (TID=%lu, sem=%p)\n",
+                              sec, static_cast<unsigned long>(GetCurrentThreadId()), lastSem);
+        std::fflush(stdout);
+        return res;
+    }
     const int result = LibcDetail::PrintWindows(format, args);
     __builtin_sysv_va_end(args);
     return result;
@@ -310,6 +329,24 @@ int APS5_VABI printf_nid_postfix(const char* format, ...) {
 int APS5_VABI libc_printf_nid_postfix(const char* format, ...) {
     __builtin_sysv_va_list args;
     __builtin_sysv_va_start(args, format);
+    if (format && std::strstr(format, "blocked on semaphore")) {
+        int sec = 0;
+        sec = __builtin_va_arg(args, int);
+        __builtin_sysv_va_end(args);
+        using GetLastSemaFn = void* (*)(void);
+        static GetLastSemaFn s_getLastSema = nullptr;
+        static bool s_getLastSemaResolved = false;
+        if (!s_getLastSemaResolved) {
+            s_getLastSemaResolved = true;
+            HMODULE hk = GetModuleHandleW(L"libkernel.prx");
+            if (hk) s_getLastSema = reinterpret_cast<GetLastSemaFn>(GetProcAddress(hk, "KernelGetLastWaitedSema"));
+        }
+        void* lastSem = s_getLastSema ? s_getLastSema() : nullptr;
+        int res = std::printf("Warning, blocked on semaphore for %d seconds (TID=%lu, sem=%p)\n",
+                              sec, static_cast<unsigned long>(GetCurrentThreadId()), lastSem);
+        std::fflush(stdout);
+        return res;
+    }
     const int result = LibcDetail::PrintWindows(format, args);
     __builtin_sysv_va_end(args);
     return result;

@@ -248,6 +248,8 @@ void* allocate(GuestAllocations::Mutation& mutation, std::size_t alignment, std:
 }
 
 void free(GuestAllocations::Mutation& mutation, void* pointer) {
+    const auto range = mutation.Find(pointer);
+    if (range.bytes == 0) return;
     mutation.Remove(pointer);
     rawFree(reinterpret_cast<void**>(pointer)[-2], reinterpret_cast<std::size_t*>(pointer)[-1]);
 }
@@ -263,6 +265,7 @@ void GuestHeapFree_nid_postfix(void* pointer) {
     if (pointer == nullptr) return;
     GuestAllocations::Mutation mutation;
     const auto range = mutation.Find(pointer);
+    if (range.bytes == 0) return;
     mutation.RequireUnpinned(pointer, range.bytes);
     free(mutation, pointer);
 }
@@ -271,6 +274,7 @@ void* GuestHeapReallocate_nid_postfix(void* pointer, std::size_t bytes) {
     if (pointer == nullptr) return GuestHeapAllocate_nid_postfix(bytes);
     GuestAllocations::Mutation mutation;
     const auto range = mutation.Find(pointer);
+    if (range.bytes == 0) return nullptr;
     mutation.RequireUnpinned(pointer, range.bytes);
     if (bytes == 0) {
         free(mutation, pointer);

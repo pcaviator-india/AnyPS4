@@ -355,7 +355,7 @@ int APS5_VABI sceGnmInsertSetMarker_stub(void) {
 
 APS5_EXPORT("jg33rEKLfVs", sceGnmIsUserPaEnabled_stub);
 int APS5_VABI sceGnmIsUserPaEnabled_stub(void) {
-    NotImplemented_nid_no_patch(__func__);
+    // sceGnmIsUserPaEnabled: return 0 (false) so guest title treats performance analysis as disabled
     return 0;
 }
 

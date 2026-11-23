@@ -2,6 +2,7 @@
 #include "prx/libc/include/General.hpp"
 #include "prx/libc/include/GuestArena.hpp"
 #include "prx/libSceVideoOut/include/VideoOutWindow.hpp"
+#include "prx/libSceVideoOut/include/VideoOutDriver.hpp"
 
 #include <unordered_map>
 
@@ -73,132 +74,66 @@ static sce::Gnm::GlobalState& gnmState() {
     return sce::Gnm::GetGlobalState();
 }
 
-int APS5_VABI sceGnmSubmitAndFlipCommandBuffers_stub(void) {
-    auto& state = gnmState();
-    if (!state.initialized) {
-        SDL_Window* window = GetVideoOutSDLWindow();
-        if (!window) {
-            APS5_LOG_OUT("[GNM] No SDL window available for Vulkan init\n", "");
-            return 0;
-        }
-        VkResult result = InitVulkan(state, window);
-        if (result != VK_SUCCESS) {
-            APS5_LOG_OUT("[GNM] Vulkan init failed\n", "");
-            return 0;
-        }
+// PS4 sceGnmSubmitAndFlipCommandBuffers actual signature:
+//   int sceGnmSubmitAndFlipCommandBuffers(
+//       uint32_t  count,
+//       void**    dcbGpuAddrs,
+//       uint32_t* dcbSizesInBytes,
+//       void**    ccbGpuAddrs,
+//       uint32_t* ccbSizesInBytes,
+//       uint32_t  voHandle,
+//       uint32_t  bufIndex,
+//       uint32_t  flipMode,
+//       int64_t   flipArg)
+int APS5_VABI sceGnmSubmitAndFlipCommandBuffers_stub(
+    uint32_t  count,
+    void**    dcbGpuAddrs,
+    uint32_t* dcbSizesInBytes,
+    void**    ccbGpuAddrs,
+    uint32_t* ccbSizesInBytes,
+    uint32_t  voHandle,
+    uint32_t  bufIndex,
+    uint32_t  flipMode,
+    int64_t   flipArg
+) {
+    // The VideoOutDriver::SubmitFlip() path is the correct pipeline:
+    //   SubmitFlip -> sceAgcDriverSubmitDcb(FlipPacket)
+    //              -> AgcDriver worker executes FlipPacket
+    //              -> FlipRequest::GpuReady() queues into presentLoop
+    //              -> presentLoop -> processFlip() -> triggerEvents(VIDEO_OUT_EVENT_FLIP)
+    //              -> equeue notifies sceKernelWaitEqueue (render thread unblocked)
+    //              -> job workers get signaled (game loop proceeds)
+    //
+    // Note: this is intentionally NOT doing a redundant Vulkan present here.
+    // The VideoOutDriver's presentLoop handles the actual Vulkan presentation.
+    // Previously this stub did its own raw Vulkan present and skipped SubmitFlip(),
+    // which meant the flip event chain never fired, causing an infinite deadlock
+    // after flip #2 when the game tried to reuse buffer 0.
+
+    static int flip_counter = 0;
+    if (flip_counter < 10 || (flip_counter % 300) == 0) {
+        APS5_LOG_OUT("[GNM] sceGnmSubmitAndFlipCommandBuffers: count=%u handle=%u buf_idx=%u mode=%u arg=%lld (flip #%d)\n",
+                     count, voHandle, bufIndex, flipMode, (long long)flipArg, flip_counter);
     }
+    ++flip_counter;
 
-    vkWaitForFences(state.device, 1, &state.inFlightFence, VK_TRUE, UINT64_MAX);
-    vkResetFences(state.device, 1, &state.inFlightFence);
-
-    uint32_t imageIndex;
-    VkResult result = vkAcquireNextImageKHR(state.device, state.swapchain, UINT64_MAX,
-                                             state.imageAvailableSemaphore, VK_NULL_HANDLE, &imageIndex);
-    if (result == VK_ERROR_OUT_OF_DATE_KHR) {
-        return 0;
-    }
-
-    VkCommandBufferBeginInfo beginInfo{};
-    beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-    beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-    vkBeginCommandBuffer(state.commandBuffer, &beginInfo);
-
-    VkRenderPassBeginInfo renderPassInfo{};
-    renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-    renderPassInfo.renderPass = state.renderPass;
-    renderPassInfo.framebuffer = state.swapchainFramebuffers[imageIndex];
-    renderPassInfo.renderArea.offset = {0, 0};
-    renderPassInfo.renderArea.extent = state.swapchainExtent;
-    VkClearValue clearColor = {{{0.1f, 0.1f, 0.1f, 1.0f}}};
-    renderPassInfo.clearValueCount = 1;
-    renderPassInfo.pClearValues = &clearColor;
-
-    vkCmdBeginRenderPass(state.commandBuffer, &renderPassInfo, VK_SUBPASS_CONTENTS_INLINE);
-    vkCmdBindPipeline(state.commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, state.graphicsPipeline);
-
-    // Execute GNM command buffer - translates PS4 commands to Vulkan calls
-    if (state.currentCommandBuffer.cpuAddress && state.currentCommandBuffer.size > 0) {
-        APS5_LOG_OUT("[GNM] Executing command buffer: cpuAddress=%p size=%llu\n",
-                     state.currentCommandBuffer.cpuAddress,
-                     (unsigned long long)state.currentCommandBuffer.size);
-        ExecuteCommandBuffer(state, static_cast<const uint8_t*>(state.currentCommandBuffer.cpuAddress),
-                              state.currentCommandBuffer.size);
-    } else if (state.currentCommandBuffer.gpuAddress != 0 && state.currentCommandBuffer.size > 0) {
-        APS5_LOG_OUT("[GNM] Reading command buffer from GPU addr=0x%llX size=%llu\n",
-                     (unsigned long long)state.currentCommandBuffer.gpuAddress,
-                     (unsigned long long)state.currentCommandBuffer.size);
-        const uint8_t* cmdData = sce::Gnm::ReadGuestMemory(state.currentCommandBuffer.gpuAddress,
-                                                  state.currentCommandBuffer.size);
-        if (cmdData) {
-            ExecuteCommandBuffer(state, cmdData, state.currentCommandBuffer.size);
-        } else {
-            APS5_LOG_OUT("[GNM] Failed to read command buffer from GPU memory\n", "");
-        }
-    } else {
-        APS5_LOG_OUT("[GNM] No command buffer data (cpuAddress=%p, gpuAddress=0x%llX, size=%llu)\n",
-                     state.currentCommandBuffer.cpuAddress,
-                     (unsigned long long)state.currentCommandBuffer.gpuAddress,
-                     (unsigned long long)state.currentCommandBuffer.size);
-        // Fallback: draw a hardcoded triangle to verify pipeline works
-        VkViewport viewport{};
-        viewport.x = 0.0f;
-        viewport.y = 0.0f;
-        viewport.width = static_cast<float>(state.swapchainExtent.width);
-        viewport.height = static_cast<float>(state.swapchainExtent.height);
-        viewport.minDepth = 0.0f;
-        viewport.maxDepth = 1.0f;
-        vkCmdSetViewport(state.commandBuffer, 0, 1, &viewport);
-
-        VkRect2D scissor{};
-        scissor.offset = {0, 0};
-        scissor.extent = state.swapchainExtent;
-        vkCmdSetScissor(state.commandBuffer, 0, 1, &scissor);
-
-        // Draw hardcoded triangle
-        vkCmdDraw(state.commandBuffer, 3, 1, 0, 0);
-    }
-
-    vkCmdEndRenderPass(state.commandBuffer);
-    vkEndCommandBuffer(state.commandBuffer);
-
-    VkSubmitInfo submitInfo{};
-    submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-    submitInfo.waitSemaphoreCount = 1;
-    submitInfo.pWaitSemaphores = &state.imageAvailableSemaphore;
-    VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
-    submitInfo.pWaitDstStageMask = waitStages;
-    submitInfo.commandBufferCount = 1;
-    submitInfo.pCommandBuffers = &state.commandBuffer;
-    submitInfo.signalSemaphoreCount = 1;
-    submitInfo.pSignalSemaphores = &state.renderFinishedSemaphore;
-
-    result = vkQueueSubmit(state.queue, 1, &submitInfo, state.inFlightFence);
-    if (result != VK_SUCCESS) {
-        APS5_LOG_OUT("[GNM] Queue submit failed\n", "");
+    // ---- Critical: submit through the VideoOut flip event pipeline ----
+    // This ensures VIDEO_OUT_EVENT_FLIP fires via processFlip() -> triggerEvents()
+    // so sceKernelWaitEqueue returns and the game render loop continues.
+    try {
+        return VideoOutDriver::Get().SubmitFlip(
+            static_cast<int>(voHandle),
+            static_cast<int>(bufIndex),
+            static_cast<int>(flipMode),
+            flipArg
+        );
+    } catch (const std::exception& e) {
+        APS5_LOG_OUT("[GNM] VideoOutDriver::SubmitFlip threw: %s\n", e.what());
+        return -1;
+    } catch (...) {
+        APS5_LOG_OUT("[GNM] VideoOutDriver::SubmitFlip threw unknown exception\n", "");
         return -1;
     }
-
-    VkPresentInfoKHR presentInfo{};
-    presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
-    presentInfo.waitSemaphoreCount = 1;
-    presentInfo.pWaitSemaphores = &state.renderFinishedSemaphore;
-    presentInfo.swapchainCount = 1;
-    presentInfo.pSwapchains = &state.swapchain;
-    presentInfo.pImageIndices = &imageIndex;
-    presentInfo.pResults = nullptr;
-
-    result = vkQueuePresentKHR(state.queue, &presentInfo);
-    if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR) {
-        // Swapchain needs recreation
-    } else if (result != VK_SUCCESS) {
-        APS5_LOG_OUT("[GNM] Present failed\n", "");
-    }
-
-    state.frameIndex++;
-    state.flipPending = false;
-
-    APS5_LOG_OUT("[GNM] SubmitAndFlip: frame %u presented\n", state.frameIndex);
-    return 0;
 }
 
 int APS5_VABI sceGnmInsertWaitFlipDone_stub(void) {

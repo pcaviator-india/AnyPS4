@@ -65,6 +65,10 @@ if(WIN32)
     target_link_libraries(libc PRIVATE advapi32 ws2_32 iphlpapi)
 endif()
 
+if(MINGW)
+    target_compile_options(libc PRIVATE -fno-asynchronous-unwind-tables)
+endif()
+
 if(BUILD_TESTING)
     add_test_executable(guest_array_callbacks_tests ${LIBS_INCLUDE_DIR}/tests/GuestArrayCallbacks.cpp)
     target_include_directories(guest_array_callbacks_tests PRIVATE ${LIBS_INCLUDE_DIR})

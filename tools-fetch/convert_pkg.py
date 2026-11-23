@@ -173,7 +173,7 @@ def process_pkg(pkg_path, output_base, temp_base):
     prx_src = PRX_SOURCE_DIR if os.path.isdir(PRX_SOURCE_DIR) else PRX_SOURCE_DIR_ALT
     copy_prx_stubs(prx_src, export_dir)
     
-    for mingw_dir in [r"C:\msys64\ucrt64\bin", r"C:\PersonalProjects\AnyPs4\mingw15\mingw64\bin"]:
+    for mingw_dir in [r"C:\winlibs\mingw64\bin", r"C:\msys64\ucrt64\bin", r"C:\PersonalProjects\AnyPs4\mingw15\mingw64\bin"]:
         if os.path.isdir(mingw_dir):
             for dll in ("libgcc_s_seh-1.dll", "libstdc++-6.dll", "libwinpthread-1.dll"):
                 s = os.path.join(mingw_dir, dll)
