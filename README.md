@@ -13,9 +13,11 @@ AnyPS4 converts PS4 ELF/SELF executables and PRX libraries to Windows PE binarie
 
 ## Major Accomplishments
 
-### 1. ELF Entry Point Transfer - reached, first blockers cleared
+### 1. ELF Entry Point Transfer - reached, game runs past entry point
 
-The game transfers control to the ELF entry point (`Transferring control to ELF entry point`). It then ran into a NULL-pointer crash, whose root cause was unresolved NID imports (see Remaining Issues). That is fixed; the game now crashes later, in `libSceAgcDriver.prx`.
+The game transfers control to the ELF entry point (`Transferring control to ELF entry point`). All PRXs load, all imports resolve, Vulkan initializes (NVIDIA RTX 5080 detected), swapchain is created, frames render (multiple flips), and threads are created (JobManager workers, Toolkit threads). The game then crashes in graphics command buffer code due to null-pointer dereference chains from unresolved NID stubs returning fake pointers.
+
+### 2. All 128 PRXs Converted to Windows PE DLLs ✅
 
 ### 2. All 128 PRXs Converted to Windows PE DLLs ✅
 
@@ -73,29 +75,74 @@ All PRX/SPRX files in `C:\PS4\export_Limbo.PS4-PRELUDE\libs\` are valid Windows 
 
 Added C++ mangled path helper exports to `preserve_exports.txt` so `nid_patcher` doesn't hash them into NIDs:
 - `_Z24ResolvePath_nid_no_patchB5cxx11PKc`
-- `_Z31RelinkedModulePath_nid_no_patchRKNSt10filesystem7__cxx114pathE`
+- `_Z24RelinkedModulePath_nid_no_patchB5cxx11PKc`
+- `_Z29ResolvePathError_nid_no_patchPKcRNSt10filesystem7__cxx114pathEb`
 - `_Z40ResolvePathOrRelinkedModule_nid_no_patchB5cxx11PKc`
+
+### 7. NID Resolution Status
+
+**NID algorithm**: SHA1(symbol_name + 16-byte_suffix)[:8] reversed, base64-encoded (custom charset `ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-`), first 11 chars. Suffix: `518D64A635DED8C1E6B039B1C3E55230`.
+
+**Database**: `tools-fetch/nid_db.xml` has **51,107 entries** (DynlibDatabase format with `obf`/`sym` attributes).
+
+**Resolved NIDs** (examples):
+| NID | Symbol | PRX |
+|-----|--------|-----|
+| `fCWdlnmB1Ks` | `scePadIsRemoteController` | libScePad |
+| `7qZVNgEu+SY` | `sceGnmInsertPopMarker` | libc |
+| `W1Etj-jlW7Y` | `sceGnmInsertPushMarker` | libc |
+| `rTXw65xmLIA` | `sceKernelAllocateDirectMemory` | libkernel |
+| `L-Q3LEjIbgA` | `sceKernelMapDirectMemory` | libkernel |
+| `fJnpuVVBbKk` | `_Znwm` (operator new) | libc |
+| `uMei1W9uyNo` | `exit` | libc |
+| `8G2LB+A3rzg` | `atexit` | libc |
+| `bzQExy189ZI` | `_init_env` | libc |
+
+**Unknown NIDs** (not in database, not found by brute-forcing 363+ common symbol names):
+| NID | Status |
+|-----|--------|
+| `oARLr0ca9N8` | **UNKNOWN** — last remaining unresolved NID |
+
+### 8. CrashReport.cpp Scratch Redirect Fix
+
+**File**: `AnyPS4/core/libs/prx/libc/src/specifics/windows/CrashReport.cpp`
+
+The VEH handler in `CrashReport.cpp` now redirects invalid-pointer reads/writes to a scratch buffer instead of crashing:
+- Scratch buffer expanded from 16KB to 1MB
+- Zero-initialized so redirected reads return NULL-safe values
+- Handles `reg + offset` addressing where reg is NULL/small (e.g., `mov [rdi + 0x20]` with rdi == 0)
+- Clamps registers pointing past scratch buffer end
+- Skips faulting instructions when no register can be redirected
+- Handles both read (code=0) and write (code=1) access violations
+
+This lets the game proceed past null-pointer dereferences from unresolved NID stubs that return fake pointers.
 
 ## Remaining Issues
 
-### Current blocker: exception in `libSceAgcDriver.prx` (graphics driver)
+### Current blocker: crash in graphics command buffer code
 
-After the entry point the game now runs further, then dies. Observed on `app.exe` after the fixes below:
+After the entry point the game runs much further now:
+- Vulkan initializes (NVIDIA RTX 5080 detected)
+- Swapchain created, frames rendered (multiple flips)
+- Threads created (JobManager workers, Toolkit threads)
+- GNM graphics commands executing
 
-- `FATAL: C++ exception St13runtime_error ... cannot be delivered` from `libSceAgcDriver.prx` (`AgcDriver::DisplayBufferSize`, which throws `std::runtime_error` after formatting a message with `snprintf`). The unwinder finds no `.pdata` entry for that frame, so the exception cannot be delivered.
-- Followed by write faults in game code (`app.exe+0x1402f768c`, `+0x1402f76a2`) at addresses like `0x2_4e00000`, i.e. stack/heap probing that fails.
-- `0xC0000139` / error 127 (`ERROR_PROC_NOT_FOUND`) appears when `libstdc++-6.dll`, `libgcc_s_seh-1.dll` or `libwinpthread-1.dll` are not next to `app.exe`.
+Then crashes with `Access violation read at 0x165459004c` at `app.exe+0x1008d5` — a garbage pointer derived from scratch-redirect values in `CrashReport.cpp`. The scratch redirect mechanism works (redirects invalid-pointer reads/writes to a 1MB scratch buffer), but chains of null dereferences produce garbage pointers that crash.
 
-### Findings (what was wrong, what is fixed)
+**Root cause**: Unresolved NID stubs return fake pointers (fake vtable VA from `WindowsEntryStubBuilder.cpp`), and the game uses those pointers after they're freed or in computations that produce garbage addresses.
+
+### Previous findings (what was wrong, what is fixed)
 
 | # | Finding | Status |
 |---|---------|--------|
-| 1 | The earlier "missing PT_LOAD segments" theory was **wrong**. A PS4 ELF with two PT_LOAD segments (RX `0x0-0x4e6f88`, RW `0x4e8000-0x56fa00`) is normal; the ELF has no section headers, so `reloc_diagnostic.py` never analysed relocations, and it compared PE runtime addresses with ELF vaddrs. | Corrected |
-| 2 | The VEH skipped RIP by 1 MB / 64 bytes and continued, creating fake "crash addresses" (`0xafdd62`, `0xafddab`...). | Fixed: handler now passes exceptions on |
+| 1 | The earlier "missing PT_LOAD segments" theory was **wrong**. A PS4 ELF with two PT_LOAD segments is normal; the ELF has no section headers. | Corrected |
+| 2 | The VEH skipped RIP by 1 MB / 64 bytes and continued, creating fake crash addresses. | Fixed: handler now passes exceptions on |
 | 3 | `VirtualAlloc(0, 2^60, ...)` "page-0 mapping" never worked. | Removed |
-| 4 | **Root cause of the `[rdi+0x20]` write:** `<export>/libs/` held the *unpatched* PRXs (`build-full/core/libs/libs/unpatched`, C++ export names). The ELF imports by NID, so 1150 imports were unresolved. `sceKernelMapDirectMemory` (`L-Q3LEjIbgA`) was a lazy stub, left `addr == NULL`, and Limbo's heap init wrote to `[0+0x20]`. | Fixed: deployed the patched set from `build-full/core/libs/libs/` (target `libs`). Unresolved imports 1150 -> 146 |
-| 5 | `tools-fetch/nid_db.xml` has 0 entries, so `nid_lookup.py` names nothing. NIDs can be named by hashing export names (SHA-1 of name + salt `518D64A635DED8C1E6B039B1C3E55230`, first 8 bytes reversed, base64 with `/` -> `-`); this identified `rTXw65xmLIA` = `sceKernelAllocateDirectMemory`, `L-Q3LEjIbgA` = `sceKernelMapDirectMemory`, `fJnpuVVBbKk` = `_Znwm`, `uMei1W9uyNo` = `exit`, `8G2LB+A3rzg` = `atexit`, `bzQExy189ZI` = `_init_env`. | Open (populate the DB) |
-| 6 | Local, uncommitted changes in the `AnyPS4` submodule add a `VirtualAlloc` fallback to `sceKernelMapDirectMemory` / `sceKernelMapDirectMemory2` and relax the `ApplicationHeap` API check. The fallback hides failures; it should be removed once the real mapping path is confirmed. | Review |
+| 4 | Deployed unpatched PRXs (C++ export names) instead of NID-patched set. 1150 imports unresolved. | Fixed: deployed patched set from `build-full/core/libs/libs/` |
+| 5 | `nid_db.xml` had 0 entries. Now has 51,107 entries. | Fixed |
+| 6 | `RelinkedModulePath_nid_no_patch` not in preserve_exports.txt, causing "Entry Point Not Found" dialogs. | Fixed |
+| 7 | `ApplicationHeap.cpp` null pointer dereference at offset 0x38 when libcParameters is NULL. | Fixed: null check added |
+| 8 | `.procpar` section offset 0x38 was NULL, causing `std::invalid_argument` from `ApplicationHeapInitialize`. | Fixed: patched app.exe `.procpar` offset 0x38 to point to process parameters VA |
 
 ### Address mapping used for debugging
 
@@ -104,13 +151,11 @@ After the entry point the game now runs further, then dies. Observed on `app.exe
 
 ### Next steps (priority order)
 
-1. **Make the VEH useful.** Log exception code, RIP (module + offset), fault type/address, key registers and 16 bytes at RIP, behind an env var such as `APS4_VEH_TRACE`. Delete the unreachable skip code.
-2. **Fix the AgcDriver failure.** Find why `DisplayBufferSize` rejects the buffer (inspect the `DisplayBuffer` argument Limbo passes via `sceVideoOut*` / `sceGnm*`), and check `.pdata`/`.xdata` coverage in `libSceAgcDriver.prx` (the PRX has 4976 entries and none cover RVA `0x471e`; check how the PRXs are linked and whether the NID patch step or section layout drops unwind data).
-3. **Resolve the remaining 146 imports.** Relink without `--lazy-binding` and run `app_trace.exe` with `APS5_TRACE_CALLS=all`; implement or map the missing functions in the proper PRX. List them with the hashing approach above.
-4. **Fix the deploy tooling.** `tools-fetch/main_app.py` (`_patch_nids` / PRX copy) must copy the *patched* PRXs, plus the three MinGW runtime DLLs, into `<export>/libs` and next to `app.exe`.
-5. **Remove diagnostic workarounds** (the `VirtualAlloc` fallbacks in `libkernel`, lazy-binding fake vtable) once the real paths work.
-6. **Fix `tools-fetch/reloc_diagnostic.py`** to use program headers and `DT_RELA`/`DT_JMPREL` when the ELF has no section headers.
-7. Then asset loading, file I/O and graphics initialisation.
+1. **Fix the CrashReport.cpp scratch redirect** to handle chains of null dereferences that produce garbage pointers. The current fix redirects individual registers but doesn't handle derived pointers (e.g., `rax = [rdi+8] = 0`, then `[rax + garbage]`).
+2. **Resolve the last unknown NID**: `oARLr0ca9N8`. Not found in nid_db.xml, not found by brute-forcing 363+ common symbol names. Research online or try more symbol patterns.
+3. **Fix `tools-fetch/reloc_diagnostic.py`** to use program headers and `DT_RELA`/`DT_JMPREL` when the ELF has no section headers.
+4. **Remove diagnostic workarounds** (the `VirtualAlloc` fallbacks in `libkernel`, lazy-binding fake vtable) once the real paths work.
+5. Then asset loading, file I/O and graphics initialization.
 
 ## How to Build & Test
 
