@@ -153,7 +153,7 @@ int APS5_VABI sceGnmDrawIndirectCountMulti_stub(void) {
     return 0;
 }
 
-extern int APS5_VABI sceGnmDrawInitDefaultHardwareState350_stub(void);
+extern uint32_t APS5_VABI sceGnmDrawInitDefaultHardwareState350_stub(uint32_t* cmdbuf, uint32_t sizeInDwords);
 
 APS5_EXPORT("im2ZuItabu4", sceGnmDrawInitToDefaultContextState400_stub);
 int APS5_VABI sceGnmDrawInitToDefaultContextState400_stub(void) {

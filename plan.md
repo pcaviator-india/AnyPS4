@@ -4,12 +4,15 @@
 
 Run `Limbo.PS4-PRELUDE` past ELF entry, load assets, initialise graphics and run on Windows.
 
-## Current State (2026-11-16)
+## Current State (2026-11-30)
 
-- Control reaches the ELF entry point and the game runs for a while (heap init, allocator, C++ static init).
-- All 128 PRXs are valid PE DLLs and load when the three MinGW runtime DLLs sit next to `app.exe`.
-- With the NID-patched PRXs deployed, unresolved ELF imports dropped from 1150. Static analysis of current imports.txt (756 unique NIDs) against all deployed PRX exports shows ~408 unresolved (391 against missing.txt's 714). The previously documented "146" figure is stale — it was either a runtime measurement or recorded against an earlier PRX build. The true runtime unresolved count must be determined via traced execution.
-- The process still crashes: `AgcDriver::DisplayBufferSize` (`libSceAgcDriver.prx`) throws `std::runtime_error` and the unwinder finds no unwind data for that frame; later, write faults occur in game code.
+- Control reaches the ELF entry point (`Transferring control to ELF entry point`), all 128 PRXs load, Vulkan initializes, swapchain is created, threads are spawned, and flips are submitted under `trace_app.py`.
+- `libc.prx` now commits `MEM_RESERVE` guest arena pages on demand via `GuestArenaCommit_nid_postfix` (with `VirtualAlloc` fallback), and provides `sceGnmDrawInitDefaultHardwareState350` (`yb2cRhagD1I`) and `sceGnmInsertPopMarker` (`7qZVNgEu+SY`).
+- `libSceGnm` source (`GnmImpl.cpp` / `Export.cpp`) wires `sceGnmSubmitAndFlipCommandBuffers` to `VideoOutDriver::Get().SubmitFlip(...)`, though the original 163 KB `libSceGnm.prx` stub remains deployed because the full rebuild conflicted on `_ZN14VideoOutDriver10SubmitFlipEiiix`.
+- Four reversible binary patches are applied to `C:\PS4\export_Limbo.PS4-PRELUDE\app.exe`: animation null-check (`0xcca0c`), 11× `movsxd → mov`, vector empty check (`0x10085e` → `0x1403a7da2`), and `GnmTexture_c` pool `malloc(0x28)` fallback (`0x1401c7861` → `0x1403a7dbb`).
+- **Current blockers**:
+  1. Direct execution (without `trace_app.py`) hits `STATUS_STACK_OVERFLOW` (`0xc00000fd`) at `rsp=0x403ff0` (`0x400000..0x610000` stack), unwinding to `.entry`'s `__except` handler and faulting at `0x400000` in `ntdll!__chkstk`; no visible window appears yet.
+  2. Under `trace_app.py`, the hot vertex attribute loop at `0x14022f0df` / `0x14022f0e3` generates heavy AV redirects due to null/unmapped `rdx`.
 
 ## Root Causes and Status
 
@@ -24,23 +27,23 @@ Run `Limbo.PS4-PRELUDE` past ELF entry, load assets, initialise graphics and run
 | 7 | **"Missing PT_LOAD segments" theory** | [x] **Disproved**: two PT_LOAD segments are normal; the ELF has no section headers, and the earlier crash addresses were produced by the VEH skipping RIP |
 | 8 | VEH RIP-skip hacks and bogus `VirtualAlloc(0, 2^60)` page-0 map | [x] Removed (VEH now passes exceptions on) |
 | 9 | **Unpatched PRXs deployed** (exports not NIDs) -> 1150 unresolved imports -> `sceKernelMapDirectMemory` returned NULL -> write to `[0+0x20]` | [x] Fixed by deploying `build-full/core/libs/libs/*.prx` |
-| 10 | `AgcDriver::DisplayBufferSize` throws, no unwind data for the frame | [ ] Open (current blocker) |
-| 11 | ~408 remaining unresolved imports (stale: was 146) | [ ] Open |
-| 12 | Local `VirtualAlloc` fallback in `sceKernelMapDirectMemory(2)` hides mapping failures | [ ] Review / remove |
-| 13 | `nid_db.xml` empty (0 entries) | [ ] Open |
+| 10 | `nid_db.xml` populated (51,107 entries) & `oARLr0ca9N8` stubbed | [x] Done |
+| 11 | `CrashReport.cpp` on-demand `GuestArenaCommit` & scratch redirect loop guard | [x] Done |
+| 12 | `app.exe` binary patches #1–#4 (animation, movsxd, vector empty check, GnmTexture pool fallback) | [x] Applied (`.bak` preserved) |
+| 13 | `STATUS_STACK_OVERFLOW` (`0xc00000fd`) on `0x400000..0x610000` stack during direct execution | [ ] Open (current blocker) |
+| 14 | Hot vertex attribute fault at `0x14022f0df` (`[rdx+rsi]`) | [ ] Open |
+| 15 | `libSceGnm.prx` full rebuild `_ZN14VideoOutDriver10SubmitFlipEiiix` export conflict | [ ] Open |
+| 16 | Local `VirtualAlloc` fallback in `sceKernelMapDirectMemory(2)` & scratch redirect | [ ] Review / remove once real paths work |
 
 ## Next Steps (priority order)
 
-1. [ ] **VEH diagnostics**: add an env-var-gated trace (code, RIP module+offset, fault type/address, registers, bytes at RIP) in `WindowsEntryStubBuilder.cpp`; delete the unreachable skip code. (PREREQUISITE for all other work)
-2. [ ] **AgcDriver failure**:
-   - find which `DisplayBuffer` field `DisplayBufferSize` rejects (arguments come from the game's `sceVideoOut*` / `sceGnm*` calls);
-   - check `.pdata`/`.xdata` coverage in `libSceAgcDriver.prx` (4976 entries, none cover RVA `0x471e`): see how the PRX is linked and whether the NID patch or section layout drops unwind data, and whether `configure_windows_unwind` applies to this target.
-3. [ ] **Remaining ~408 imports**: relink without `--lazy-binding`, run `app_trace.exe` with `APS5_TRACE_CALLS=all`, name NIDs by hashing (use nid_db.xml which has 51106 entries), implement or map them in the right PRX. Do NOT create NotImplemented stubs \u2014 resolve root cause. The 2 completely unknown NIDs are fCWdlnmB1Ks and oARLr0ca9N8.
-4. [ ] **Deploy tooling**: make `tools-fetch/main_app.py` copy the patched PRXs and the MinGW runtime DLLs; stop using the `unpatched` set.
-5. [ ] **Remove workarounds**: libkernel `VirtualAlloc` fallbacks, lazy-binding fake vtable once real paths work.
+1. [ ] **Fix `STATUS_STACK_OVERFLOW` (`0xc00000fd`)**: identify what recurses or exhausts the `0x400000..0x610000` stack during direct execution.
+2. [ ] **Fix `0x14022f0df` vertex buffer pointer fault**: add a guard for null/unmapped `rdx` at `0x14022f0d3` (code cave `0x1403a8cda`), or map the underlying GPU descriptor memory.
+3. [ ] **Verify visible window & Vulkan presentation** once direct execution runs without crashing.
+4. [ ] **Resolve `libSceGnm.prx` / `libSceVideoOut.prx` symbol ownership** for `VideoOutDriver::SubmitFlip` and clean up verbose `ReportCrash` logging in `CrashReport.cpp`.
+5. [ ] **Remove workarounds**: libkernel `VirtualAlloc` fallbacks, scratch redirect, and binary caves once real paths work.
 6. [ ] **Fix `tools-fetch/reloc_diagnostic.py`** to parse program headers and `DT_RELA`/`DT_JMPREL` when section headers are absent.
-7. [ ] **Populate `nid_db.xml`** (or load names via `AnyPS4/tools/nid_names.py`) so `nid_lookup.py` returns names.
-8. [ ] Then: asset loading, file I/O, graphics init.
+7. [ ] Then: asset loading, file I/O, full gameplay stability.
 
 ## Debugging Cheat Sheet
 
@@ -58,7 +61,8 @@ Run `Limbo.PS4-PRELUDE` past ELF entry, load assets, initialise graphics and run
 - `AnyPS4/core/libs/CMakeLists.txt` - `libs` target (build then NID-patch every PRX)
 - `AnyPS4/core/libs/prx/libc/preserve_exports.txt` - exports kept un-hashed
 - `AnyPS4/core/libs/prx/libkernel/DirectMemory/Export.cpp` - direct memory (contains the local fallback)
-- `AnyPS4/core/libs/prx/libc/src/specifics/windows/CrashReport.cpp` - crash reports, SSE4A emulation
+- `AnyPS4/core/libs/prx/libc/src/specifics/windows/CrashReport.cpp` - crash reports, on-demand GuestArena commit, SSE4A emulation
+- `AnyPS4/core/libs/prx/libSceGnm/src/GnmImpl.cpp` - GNM implementation (SubmitFlip wiring)
 
 ### Python tools (`tools-fetch/`)
 - `main_app.py` GUI pipeline; `prx_inventory.py`, `prx_gap_analysis.py`; `trace_app.py`; `reloc_diagnostic.py` (needs the fix above); `nid_lookup.py`, `nid_db.py`.

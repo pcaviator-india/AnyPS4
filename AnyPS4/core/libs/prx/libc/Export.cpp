@@ -1584,9 +1584,17 @@ int APS5_VABI unknown_WslcK1FQcGI_stub() {
     }
 
     APS5_EXPORT("yb2cRhagD1I", unknown_yb2cRhagD1I_stub);
-    int APS5_VABI unknown_yb2cRhagD1I_stub(void) {
-        NotImplemented_nid_no_patch("unknown_yb2cRhagD1I_stub");
-        return 0;
+    // NID yb2cRhagD1I = sceGnmDrawInitDefaultHardwareState350.
+    // Signature: uint32_t sceGnmDrawInitDefaultHardwareState350(uint32_t* cmdbuf, uint32_t sizeInDwords)
+    // Returns dwords written so the caller advances its write pointer.
+    // Minimal implementation: write PM4 NOPs and return the packet size.
+    uint32_t APS5_VABI unknown_yb2cRhagD1I_stub(uint32_t* cmdbuf, uint32_t sizeInDwords) {
+        static constexpr uint32_t kInitSize = 0xFEu;
+        if (!cmdbuf || sizeInDwords < kInitSize) return 0;
+        // Fill with PM4 type-3 NOP packets so the buffer contains valid data.
+        cmdbuf[0] = 0xC0000000u | (0x10u << 8) | ((kInitSize - 2) & 0xFFu);
+        for (uint32_t i = 1; i < kInitSize; ++i) cmdbuf[i] = 0;
+        return kInitSize;
     }
 
     APS5_EXPORT("im2ZuItabu4", unknown_im2ZuItabu4_stub);
@@ -1848,8 +1856,9 @@ int APS5_VABI unknown_WslcK1FQcGI_stub() {
     }
 
     APS5_EXPORT("7qZVNgEu+SY", unknown_7qZVNgEu_SY_stub);
+    // NID 7qZVNgEu+SY = sceGnmInsertPopMarker (GPU debug marker pop).
+    // This is a no-op for a non-debug emulator; return 0 silently.
     int APS5_VABI unknown_7qZVNgEu_SY_stub(void) {
-        NotImplemented_nid_no_patch("unknown_7qZVNgEu_SY_stub");
         return 0;
     }
 

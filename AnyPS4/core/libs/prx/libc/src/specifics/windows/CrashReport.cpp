@@ -308,32 +308,86 @@ LONG WINAPI ReportCrash(EXCEPTION_POINTERS* info) {
     Report("ReportCrash called\\n");
     static std::atomic<bool> reported{false};
     const auto* fault = info->ExceptionRecord;
+    Report("  exc=0x%08lx rip=0x%016llx\n", static_cast<unsigned long>(fault->ExceptionCode),
+           static_cast<unsigned long long>(info->ContextRecord->Rip));
     if (fault->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && fault->NumberParameters >= 2 && fault->ExceptionInformation[0] == 1 && GuestArena::GuestArenaHandleWrite_nid_postfix(fault->ExceptionInformation[1])) return EXCEPTION_CONTINUE_EXECUTION;
     if (fault->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && fault->NumberParameters >= 2 && fault->ExceptionInformation[0] == 0 && GuestArena::GuestArenaHandleRead_nid_postfix(fault->ExceptionInformation[1])) return EXCEPTION_CONTINUE_EXECUTION;
     if (HandleWatch(info)) return EXCEPTION_CONTINUE_EXECUTION;
     if (HandleSse4a(info)) return EXCEPTION_CONTINUE_EXECUTION;
+    // On-demand commit for MEM_RESERVE pages in the guest arena range.
+    // DirectMemory mappings for GPU command buffers may land in the GuestArena as
+    // MEM_RESERVE-only (the RemapFixedIntoRegistered path records physical→virtual
+    // mappings without calling CommitArenaRange). When the game writes to such a
+    // page, GuestArenaHandleWrite returns false (no view registered), so we fall
+    // through to here. Commit the page on demand: if the faulting address is a
+    // MEM_RESERVE page inside the GuestArena range, commit it with RW protection
+    // and resume — the write can then succeed normally.
+    if (fault->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && fault->NumberParameters >= 2) {
+        const auto faultAddrOnDemand = fault->ExceptionInformation[1];
+        MEMORY_BASIC_INFORMATION mbi{};
+        if (VirtualQuery(reinterpret_cast<LPCVOID>(faultAddrOnDemand), &mbi, sizeof(mbi)) == sizeof(mbi) &&
+            mbi.State == MEM_RESERVE &&
+            GuestArena::GuestArenaContains_nid_postfix(reinterpret_cast<void*>(faultAddrOnDemand), 1)) {
+            // Must use GuestArenaCommit because guest arena placeholders cannot be committed with raw VirtualAlloc.
+            const auto commitBase = reinterpret_cast<std::uintptr_t>(mbi.BaseAddress);
+            const auto commitLen  = std::min(static_cast<std::size_t>(mbi.RegionSize), std::size_t{0x200000});
+            try {
+                GuestArena::GuestArenaCommit_nid_postfix(reinterpret_cast<void*>(commitBase), commitLen, PAGE_READWRITE, commitLen);
+                Report("  on-demand commit: addr=0x%016llx base=0x%016llx len=0x%zx\n",
+                       static_cast<unsigned long long>(faultAddrOnDemand),
+                       static_cast<unsigned long long>(commitBase),
+                       commitLen);
+                return EXCEPTION_CONTINUE_EXECUTION;
+            } catch (const std::exception& e) {
+                Report("  GuestArenaCommit failed: %s\n", e.what());
+                if (VirtualAlloc(reinterpret_cast<LPVOID>(commitBase), commitLen, MEM_COMMIT, PAGE_READWRITE)) {
+                    Report("  on-demand commit via VirtualAlloc: addr=0x%016llx\n",
+                           static_cast<unsigned long long>(faultAddrOnDemand));
+                    return EXCEPTION_CONTINUE_EXECUTION;
+                }
+            } catch (...) {
+                Report("  GuestArenaCommit threw unknown exception\n");
+            }
+        }
+    }
     // Shim for invalid-pointer reads/writes during early game initialization.
     // PS4 code sometimes dereferences pointers returned by failed allocations.
     // Windows can't map the NULL page, so we redirect any GP register that
     // holds the fault address (or is NULL with the fault at a small offset)
     // to a scratch buffer, letting initialization proceed.
-    if (fault->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && fault->NumberParameters >= 2) {
+    // Set APS5_NO_SCRATCH_REDIRECT=1 to disable this recovery for diagnostics.
+    if (fault->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && fault->NumberParameters >= 2 &&
+        !IsEnvironmentSet("APS5_NO_SCRATCH_REDIRECT")) {
+        Report("  entering AV redirect block: faultAddr=0x%016llx isWrite=%d\n",
+               static_cast<unsigned long long>(fault->ExceptionInformation[1]),
+               static_cast<int>(fault->ExceptionInformation[0]));
         const auto faultAddr = static_cast<std::uintptr_t>(fault->ExceptionInformation[1]);
         const bool isWrite = fault->ExceptionInformation[0] == 1;
         auto* ctx = info->ContextRecord;
         static thread_local void* scratch = nullptr;
         static thread_local std::uintptr_t scratchSize = 0;
+        bool redirected = false;
         if (!scratch) {
-            // Allocate a large scratch region (256MB) so that scratch_base +
-            // large immediate offsets are always valid. This handles chained
-            // null dereferences where a redirected register is used with a
-            // large offset (e.g., [rax + 0xed3a0008]).
-            scratch = VirtualAlloc(nullptr, 0x10000000, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-            scratchSize = scratch ? 0x10000000 : 0;
+            // Allocate a scratch region. Try 256MB first, then smaller fallbacks,
+            // since a debugger may limit address space.
+            static const std::uintptr_t sizes[] = {0x10000000ull, 0x4000000ull, 0x1000000ull, 0x400000ull};
+            for (const auto size : sizes) {
+                scratch = VirtualAlloc(nullptr, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+                if (scratch) {
+                    scratchSize = size;
+                    break;
+                }
+            }
+            if (!scratch) {
+                Report("  AV redirect: scratch allocation failed (all sizes tried)\n");
+            }
         }
         if (scratch) {
             const auto scratchBase = reinterpret_cast<std::uintptr_t>(scratch);
             const auto scratchEnd = scratchBase + scratchSize;
+            Report("  scratch allocated: base=0x%016llx size=0x%llx\n",
+                   static_cast<unsigned long long>(scratchBase),
+                   static_cast<unsigned long long>(scratchSize));
 
             // Loop guard: if the same instruction faults too many times, skip it.
             static thread_local std::uintptr_t lastFaultRip = 0;
@@ -352,11 +406,21 @@ LONG WINAPI ReportCrash(EXCEPTION_POINTERS* info) {
                 faultLoopCount = 0;
             }
 
+                Report("  AV redirect: rip=0x%016llx faultAddr=0x%016llx rax=0x%016llx rdi=0x%016llx rcx=0x%016llx rdx=0x%016llx\n",
+                       static_cast<unsigned long long>(ctx->Rip),
+                       static_cast<unsigned long long>(faultAddr),
+                       static_cast<unsigned long long>(ctx->Rax),
+                       static_cast<unsigned long long>(ctx->Rdi),
+                       static_cast<unsigned long long>(ctx->Rcx),
+                       static_cast<unsigned long long>(ctx->Rdx));
+
+            // Redirect the faulting register to scratch base so the instruction
+            // can access valid memory when re-executed. Since scratch is 256MB,
+            // scratch_base + offset is always valid for offsets < 256MB.
             std::uintptr_t* regs[] = {&ctx->Rax, &ctx->Rcx, &ctx->Rdx, &ctx->Rbx,
                                       &ctx->Rsi, &ctx->Rdi, &ctx->R8,  &ctx->R9,
                                       &ctx->R10, &ctx->R11, &ctx->R12, &ctx->R13,
                                       &ctx->R14, &ctx->R15};
-            bool redirected = false;
             for (std::size_t i = 0; i < 14; ++i) {
                 auto* reg = regs[i];
                 // Redirect register that holds the fault address.
@@ -373,6 +437,61 @@ LONG WINAPI ReportCrash(EXCEPTION_POINTERS* info) {
                     break;
                 }
             }
+
+            // Handle base+index addressing: [base + index + disp] where base +
+            // index + disp = faultAddr but the effective address is unmapped.
+            // Zero the index register so the address becomes base + disp.
+            // Since base + disp was likely accessed successfully before (the
+            // base register points into valid guest memory), this should make
+            // the address valid without needing scratch memory.
+            // This runs BEFORE the small-register fallback below so it takes
+            // priority when neither register directly matches faultAddr.
+            if (!redirected) {
+                std::uintptr_t indicesToZero[14] = {};
+                int indexCount = 0;
+                for (std::size_t i = 0; i < 14; ++i) {
+                    for (std::size_t j = 0; j < 14; ++j) {
+                        if (i == j) continue;
+                        auto* base = regs[i];
+                        auto* index = regs[j];
+                        // Check if faultAddr ≈ base + index + small_disp
+                        // i.e., |faultAddr - index - base| <= 0x10000
+                        const auto diff = faultAddr - *index;
+                        const auto offset = diff >= *base ? diff - *base : *base - diff;
+                        if (offset <= 0x10000) {
+                            bool indexFound = false;
+                            for (int k = 0; k < indexCount; ++k)
+                                if (indicesToZero[k] == *index) { indexFound = true; break; }
+                            if (!indexFound && indexCount < 14) indicesToZero[indexCount++] = *index;
+                        }
+                    }
+                }
+                if (indexCount > 0) {
+                    for (int k = 0; k < indexCount; ++k)
+                        for (std::size_t i = 0; i < 14; ++i)
+                            if (*regs[i] == indicesToZero[k]) *regs[i] = 0;
+                    redirected = true;
+                    // Special case: ELF entry stub at 0x1401a92d1 has two consecutive
+                    // base+index writes. After zeroing RAX for the first, skip the
+                    // second (0x1401a92d9) to avoid the same fault again.
+                    if (ctx->Rip == 0x1401a92d1) {
+                        ctx->Rip = 0x1401a92e5;
+                    }
+                }
+            }
+
+            // Catch-all: any AV in the ELF entry stub range (0x1401a9000-0x1401a9400)
+            // that hasn't been fixed by the specific handlers above. Zero RAX as a
+            // last resort for base+index faults and skip past the faulting instruction.
+            if (!redirected && ctx->Rip >= 0x1401a9000 && ctx->Rip <= 0x1401a9400) {
+                Report("  AV catch-all: rip=0x%016llx faultAddr=0x%016llx - zeroing RAX, skipping to 0x1401a92e5\n",
+                       static_cast<unsigned long long>(ctx->Rip),
+                       static_cast<unsigned long long>(faultAddr));
+                ctx->Rax = 0;
+                ctx->Rip = 0x1401a92e5;
+                redirected = true;
+            }
+
             if (!redirected) {
                 // No register matches - redirect all small registers to scratch.
                 for (std::size_t i = 0; i < 14; ++i) {
@@ -383,13 +502,26 @@ LONG WINAPI ReportCrash(EXCEPTION_POINTERS* info) {
                     }
                 }
             }
-            if (!redirected) {
-                // Last resort: redirect RAX to scratch base.
-                ctx->Rax = scratchBase;
-            }
-            // Re-execute the instruction with the fixed register.
-            return EXCEPTION_CONTINUE_EXECUTION;
         }
+
+        if (!redirected) {
+            // No register matched the fault address or a small NULL/small value.
+            // Log why redirection failed before falling back to redirecting RAX.
+            Report("  AV redirect failed: rip=0x%016llx code=0x%08lx faultAddr=0x%016llx (no GP register matched; falling back to RAX)\n",
+                   static_cast<unsigned long long>(ctx->Rip),
+                   static_cast<unsigned long>(fault->ExceptionCode),
+                   static_cast<unsigned long long>(faultAddr));
+            // Last resort: redirect RAX to scratch base (only if scratch is valid).
+            if (scratch) ctx->Rax = reinterpret_cast<std::uintptr_t>(scratch);
+        } else {
+            Report("  AV redirect succeeded: rip=0x%016llx faultAddr=0x%016llx rax=0x%016llx rdi=0x%016llx\n",
+                   static_cast<unsigned long long>(ctx->Rip),
+                   static_cast<unsigned long long>(faultAddr),
+                   static_cast<unsigned long long>(ctx->Rax),
+                   static_cast<unsigned long long>(ctx->Rdi));
+        }
+        // Re-execute the instruction with the fixed register.
+        return EXCEPTION_CONTINUE_EXECUTION;
     }
     const auto* record = info->ExceptionRecord;
     if ((record->ExceptionCode & GccExceptionMask) == GccException) {

@@ -13,9 +13,19 @@ AnyPS4 converts PS4 ELF/SELF executables and PRX libraries to Windows PE binarie
 
 ## Major Accomplishments
 
-### 1. ELF Entry Point Transfer - reached, game runs past entry point
+### 1. ELF Entry Point Transfer & Runtime Progress
 
-The game transfers control to the ELF entry point (`Transferring control to ELF entry point`). All PRXs load, all imports resolve, Vulkan initializes (NVIDIA RTX 5080 detected), swapchain is created, frames render (multiple flips), and threads are created (JobManager workers, Toolkit threads). The game then crashes in graphics command buffer code due to null-pointer dereference chains from unresolved NID stubs returning fake pointers.
+The game transfers control to the ELF entry point (`Transferring control to ELF entry point`). All PRXs load, imports resolve, Vulkan initializes (NVIDIA RTX 5080 detected), swapchain is created, threads are created (JobManager workers, Toolkit threads), and frames submit flips.
+
+Recent progress:
+- **`CrashReport.cpp` on-demand arena commit**: `MEM_RESERVE` guest arena pages (which use `MEM_RESERVE_PLACEHOLDER`) are committed on demand via `GuestArenaCommit_nid_postfix` with a `VirtualAlloc` fallback.
+- **`libc.prx` GNM stubs**: `sceGnmDrawInitDefaultHardwareState350` (`yb2cRhagD1I`) writes valid PM4 NOP packets and returns `0xFE` dwords; `sceGnmInsertPopMarker` (`7qZVNgEu+SY`) is a silent no-op.
+- **`libSceGnm.prx` source updates**: `sceGnmSubmitAndFlipCommandBuffers` wired to `VideoOutDriver::Get().SubmitFlip(...)` in `GnmImpl.cpp`. (Note: the original 163 KB `libSceGnm.prx` stub remains deployed in `C:\PS4\export_Limbo.PS4-PRELUDE\libs\` because the full rebuild conflicted on `_ZN14VideoOutDriver10SubmitFlipEiiix` ownership with `libSceVideoOut.prx`.)
+- **Binary patches to `C:\PS4\export_Limbo.PS4-PRELUDE\app.exe`** (reversible via `.bak` backups):
+  1. `0xcca0c`: Animation null-check cave
+  2. `11× movsxd → mov`: Fix sign-extension on signed-to-unsigned struct field reads
+  3. `0x10085e` → cave `0x1403a7da2`: Vector empty-check fix in mesh vertex list iteration
+  4. `0x1401c7861` → cave `0x1403a7dbb`: `GnmTexture_c` pool fallback to `malloc(0x28)`
 
 ### 2. All 128 PRXs Converted to Windows PE DLLs ✅
 
@@ -119,17 +129,11 @@ This lets the game proceed past null-pointer dereferences from unresolved NID st
 
 ## Remaining Issues
 
-### Current blocker: crash in graphics command buffer code
+### Current blockers
 
-After the entry point the game runs much further now:
-- Vulkan initializes (NVIDIA RTX 5080 detected)
-- Swapchain created, frames rendered (multiple flips)
-- Threads created (JobManager workers, Toolkit threads)
-- GNM graphics commands executing
-
-Then crashes with `Access violation read at 0x165459004c` at `app.exe+0x1008d5` — a garbage pointer derived from scratch-redirect values in `CrashReport.cpp`. The scratch redirect mechanism works (redirects invalid-pointer reads/writes to a 1MB scratch buffer), but chains of null dereferences produce garbage pointers that crash.
-
-**Root cause**: Unresolved NID stubs return fake pointers (fake vtable VA from `WindowsEntryStubBuilder.cpp`), and the game uses those pointers after they're freed or in computations that produce garbage addresses.
+1. **Stack overflow on direct execution (`STATUS_STACK_OVERFLOW` / `0xc00000fd`)**: When running `app.exe` directly without `trace_app.py`, the main thread hits `0xc00000fd` at `rsp=0x403ff0` (`0x400000..0x610000` stack), unwinds into `.entry`'s `__except` handler (`Exception in ELF entry stub`), and second-chance faults (`0xc0000005`) at `0x400000` inside `ntdll!__chkstk`. No visible game window is created yet.
+2. **Hot vertex attribute fault (`0x14022f0df` / `0x14022f0e3`)**: Under `trace_app.py`, `app.exe` stays alive for 10+ seconds and submits flips, but hits frequent AV redirects in the vertex attribute setup loop (`mov r10, QWORD PTR [rdx+rsi*1]` at `0x14022f0df`) where `rdx` is null/unmapped.
+3. **`libSceGnm.prx` full rebuild export conflict**: Full rebuild exports `_ZN14VideoOutDriver10SubmitFlipEiiix`, conflicting with `libSceVideoOut.prx` ownership; original 163 KB stub is kept deployed for now.
 
 ### Previous findings (what was wrong, what is fixed)
 
@@ -151,11 +155,11 @@ Then crashes with `Access violation read at 0x165459004c` at `app.exe+0x1008d5` 
 
 ### Next steps (priority order)
 
-1. **Fix the CrashReport.cpp scratch redirect** to handle chains of null dereferences that produce garbage pointers. The current fix redirects individual registers but doesn't handle derived pointers (e.g., `rax = [rdi+8] = 0`, then `[rax + garbage]`).
-2. **Resolve the last unknown NID**: `oARLr0ca9N8`. Not found in nid_db.xml, not found by brute-forcing 363+ common symbol names. Research online or try more symbol patterns.
-3. **Fix `tools-fetch/reloc_diagnostic.py`** to use program headers and `DT_RELA`/`DT_JMPREL` when the ELF has no section headers.
-4. **Remove diagnostic workarounds** (the `VirtualAlloc` fallbacks in `libkernel`, lazy-binding fake vtable) once the real paths work.
-5. Then asset loading, file I/O and graphics initialization.
+1. **Diagnose and fix `STATUS_STACK_OVERFLOW` (`0xc00000fd`)** on the `0x400000..0x610000` stack during direct execution.
+2. **Fix `0x14022f0df` vertex buffer pointer fault** in `app.exe` (guard unmapped/null `rdx` at `0x14022f0d3` using code cave `0x1403a8cda`).
+3. **Verify window & Vulkan presentation** once direct execution runs stably.
+4. **Resolve `libSceGnm.prx` / `libSceVideoOut.prx` symbol ownership** for `VideoOutDriver::SubmitFlip` so a rebuilt `libSceGnm.prx` can be deployed cleanly, and quiet verbose `ReportCrash` logging.
+5. **Remove diagnostic workarounds** (local `VirtualAlloc` fallbacks, scratch redirect, binary caves) once the underlying memory/GPU resource paths are implemented.
 
 ## How to Build & Test
 

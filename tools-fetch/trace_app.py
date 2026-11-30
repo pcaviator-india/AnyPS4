@@ -113,6 +113,12 @@ kernel32.GetThreadContext.restype    = wintypes.BOOL
 kernel32.SetThreadContext.argtypes   = [wintypes.HANDLE, ctypes.c_void_p]
 kernel32.SetThreadContext.restype    = wintypes.BOOL
 
+psapi = ctypes.WinDLL('psapi', use_last_error=True)
+psapi.EnumProcessModules.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.HMODULE), wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
+psapi.EnumProcessModules.restype  = wintypes.BOOL
+psapi.GetModuleFileNameExW.argtypes = [wintypes.HANDLE, wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
+psapi.GetModuleFileNameExW.restype  = wintypes.DWORD
+
 EXCEPTION_DEBUG_EVENT    = 1
 CREATE_THREAD_DEBUG_EVENT = 2
 CREATE_PROCESS_DEBUG_EVENT = 3
@@ -130,11 +136,17 @@ RIP_EVENT                = 9
 WAIT_SEMA_VA   = 0x14039bb00
 SIGNAL_SEMA_VA = 0x14039bb10
 CREATE_SEMA_VA = 0x14039bae0
+INIT_HW_BEFORE = 0x140236b54
+INIT_HW_AFTER  = 0x140236b59
+WAIT_SAFE_CALL = 0x1401cc01d
 
 BP_NAMES = {
     WAIT_SEMA_VA:   'WaitSema  ',
     SIGNAL_SEMA_VA: 'SignalSema',
     CREATE_SEMA_VA: 'CreateSema',
+    INIT_HW_BEFORE: 'InitHwBefore',
+    INIT_HW_AFTER:  'InitHwAfter',
+    WAIT_SAFE_CALL: 'WaitSafeCall',
 }
 
 class STARTUPINFO(ctypes.Structure):
@@ -340,6 +352,16 @@ def trace(exe_path, cwd):
                     signal_count += 1
                     print(f"[SEMA] {name}{tag} #{signal_count:<5} TID={tid:#010x}  sema={sema_h:#018x}  count={count_v}  caller={caller:#018x}")
 
+                elif bp_va in (INIT_HW_BEFORE, INIT_HW_AFTER, WAIT_SAFE_CALL):
+                    ptr = ctx.R14 if bp_va == WAIT_SAFE_CALL else ctx.Rbx
+                    vals = [0, 0, 0]
+                    for idx in range(3):
+                        buf = ctypes.c_uint64()
+                        br = ctypes.c_size_t()
+                        if kernel32.ReadProcessMemory(hProcess, ptr + idx * 8, ctypes.byref(buf), 8, ctypes.byref(br)):
+                            vals[idx] = buf.value
+                    print(f"[GNM_BP] {name} ptr={ptr:#018x} begin={vals[0]:#018x} end={vals[1]:#018x} cmd={vals[2]:#018x} rax={ctx.Rax:#018x} rdi={ctx.Rdi:#018x} rsi={ctx.Rsi:#018x}")
+
                 # Restore original byte, enable single-step to reinstall
                 restore_bp(hProcess, bp_va, saved_bytes)
                 ctx.EFlags |= 0x100   # TF — single-step flag
@@ -366,12 +388,89 @@ def trace(exe_path, cwd):
                 cnt   = exc_count.get(key, 0) + 1
                 exc_count[key] = cnt
                 first_str = "first-chance" if first else "SECOND-CHANCE (UNHANDLED)"
-                # Minimal logging: only log first few non-AV exceptions
-                if ec != 0xC0000005:
-                    if cnt <= 3 or not first:
-                        print(f"[Exception #{cnt}] code=0x{ec:08x} at 0x{ea:016x} ({first_str})")
-                    elif cnt == 4:
-                        print(f"[Exception] ... suppressing further non-AV exceptions ...")
+
+                # Capture thread context (registers) for diagnostics
+                hTh = kernel32.OpenThread(THREAD_ALL_ACCESS, False, tid)
+                ctx = get_ctx(hTh)
+
+                # Read faulting instruction bytes
+                instr_bytes = b""
+                if ec == 0xC0000005 and rec.NumberParameters >= 2:
+                    fault_addr = rec.ExceptionInformation[1]
+                    try:
+                        buf = ctypes.create_string_buffer(16)
+                        br = ctypes.c_size_t()
+                        if kernel32.ReadProcessMemory(hProcess, ctypes.c_void_p(ea), buf, 16, ctypes.byref(br)):
+                            instr_bytes = buf.raw[:br.value]
+                    except Exception:
+                        pass
+
+                # Identify containing module
+                mod_name = "?"
+                try:
+                    hMod = wintypes.HMODULE()
+                    cbNeeded = wintypes.DWORD()
+                    if psapi.EnumProcessModules(hProcess, ctypes.byref(hMod), ctypes.sizeof(hMod), ctypes.byref(cbNeeded)):
+                        path_buf = ctypes.create_unicode_buffer(260)
+                        if psapi.GetModuleFileNameExW(hProcess, hMod, path_buf, 260):
+                            mod_name = os.path.basename(path_buf.value)
+                except Exception:
+                    pass
+
+                # Capture stack addresses
+                stack_addrs = []
+                try:
+                    rsp = ctx.Rsp
+                    for off in range(0, 64, 8):
+                        val = read_u64(hProcess, rsp + off)
+                        if val != 0:
+                            stack_addrs.append((off, val))
+                except Exception:
+                    pass
+
+                instr_hex = " ".join(f"{b:02x}" for b in instr_bytes) if instr_bytes else "(unreadable)"
+
+                # Log all exceptions (no suppression)
+                print(f"[Exception #{cnt}] code=0x{ec:08x} at 0x{ea:016x} ({first_str}) "
+                      f"tid={tid:#x} module={mod_name}")
+                print(f"  instr bytes: {instr_hex}")
+                print(f"  rax={ctx.Rax:#018x} rbx={ctx.Rbx:#018x} rcx={ctx.Rcx:#018x} rdx={ctx.Rdx:#018x}")
+                print(f"  rsi={ctx.Rsi:#018x} rdi={ctx.Rdi:#018x} rbp={ctx.Rbp:#018x} rsp={ctx.Rsp:#018x}")
+                print(f"  r8={ctx.R8:#018x}  r9={ctx.R9:#018x}  r10={ctx.R10:#018x} r11={ctx.R11:#018x}")
+                print(f"  r12={ctx.R12:#018x} r13={ctx.R13:#018x} r14={ctx.R14:#018x} r15={ctx.R15:#018x}")
+                if ec == 0xC0000005 and rec.NumberParameters >= 2:
+                    kind = rec.ExceptionInformation[0]
+                    kind_str = {0: "read", 1: "write", 8: "execute"}.get(kind, f"unknown({kind})")
+                    fault_addr = rec.ExceptionInformation[1]
+                    print(f"  {kind_str} of 0x{fault_addr:016x}")
+                if stack_addrs:
+                    stack_str = " ".join(f"[rsp+{off:#x}]={val:#018x}" for off, val in stack_addrs[:8])
+                    print(f"  stack: {stack_str}")
+
+                # ---- Special-case: fix base+index fault at ELF entry stub ----
+                # mov %r9, 0x1998(%rdi,%rax,1) where rax is a large index that
+                # overflows the scratch region. Zero rax so address = rdi + 0x1998
+                # (same page as rdi + 0x1990 which was just read successfully).
+                # Also skip the next instruction (movq $0x2, 0x19a0(%rdi,%rax,1))
+                # which has the same base+index addressing issue.
+                if ec == 0xC0000005 and ea == 0x1401a92d1 and rec.NumberParameters >= 2:
+                    fault_addr = rec.ExceptionInformation[1]
+                    # Verify: faultAddr == rdi + rax + 0x1998
+                    expected = ctx.Rdi + ctx.Rax + 0x1998
+                    if expected == fault_addr:
+                        print(f"  [FIX] Zeroing RAX ({ctx.Rax:#018x} -> 0) so [rdi+0x1998] = {ctx.Rdi + 0x1998:#018x}")
+                        ctx.Rax = 0
+                        # Skip both write instructions (0x1401a92d1 and 0x1401a92d9)
+                        # to avoid the same base+index fault on the next instruction
+                        ctx.Rip = 0x1401a92e5
+                        set_ctx(hTh, ctx)
+                        kernel32.CloseHandle(hTh)
+                        cont_status = DBG_CONTINUE
+                        kernel32.ContinueDebugEvent(event.dwProcessId, event.dwThreadId, cont_status)
+                        continue
+
+                kernel32.CloseHandle(hTh)
+
                 # Always pass access violations to VEH handler (DBG_EXCEPTION_NOT_HANDLED)
                 cont_status = DBG_CONTINUE if ec == 0x80000003 else DBG_EXCEPTION_NOT_HANDLED
 

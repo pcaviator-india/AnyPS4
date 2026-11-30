@@ -279,11 +279,35 @@ int APS5_VABI sceGnmSubmitDone_stub(void) {
     return 0;
 }
 
-int APS5_VABI sceGnmDrawInitDefaultHardwareState350_stub(void) {
+// Real PS4 signature: uint32_t sceGnmDrawInitDefaultHardwareState350(uint32_t* cmdbuf, uint32_t sizeInDwords)
+// The game passes (cmdbuf_write_ptr, dwords_remaining) in RDI/RSI and uses the
+// return value (dwords written) to advance its command-buffer write pointer:
+//   retval = sceGnmDrawInitDefaultHardwareState350(cmdbuf, size);
+//   write_ptr += retval * 4;
+// HW_INIT_PACKET_SIZE matches what the game checks (≤ 0xFF dwords) before calling.
+// We write PM4 NOP packets so the buffer contains valid (no-op) packets rather
+// than uninitialised data, and return the dword count so the write pointer
+// advances past the init area correctly.
+static constexpr uint32_t HW_INIT_PACKET_SIZE_350 = 0xFEu; // 254 dwords, within the ≤0xFF guard
+
+uint32_t APS5_VABI sceGnmDrawInitDefaultHardwareState350_stub(uint32_t* cmdbuf, uint32_t sizeInDwords) {
     auto& state = gnmState();
     if (!state.initialized) return 0;
-    APS5_LOG_OUT("[GNM] DrawInitDefaultHardwareState350\n", "");
-    return 0;
+    if (!cmdbuf || sizeInDwords < HW_INIT_PACKET_SIZE_350) return 0;
+    // Write PM4 TYPE-3 NOP packets (header 0xFFFF1000 = type3, NOP opcode 0x10, count 0xFFFF)
+    // into the first HW_INIT_PACKET_SIZE_350 dwords of the buffer so the buffer
+    // contains valid packet data rather than zero or garbage.
+    // A single PM4 NOP with count=N consumes N+2 dwords (1 header + N+1 payload/count).
+    // We fill with two half-size NOPs to keep things simple.
+    const uint32_t halfNop = HW_INIT_PACKET_SIZE_350 / 2;
+    // PM4 type-3 header: bits[31:30]=11 (type3), bits[15:8]=opcode(0x10=NOP), bits[7:0]=count-1
+    cmdbuf[0] = 0xC0000000u | (0x10u << 8) | ((halfNop - 2) & 0xFFu);
+    for (uint32_t i = 1; i < halfNop; ++i) cmdbuf[i] = 0;
+    cmdbuf[halfNop] = 0xC0000000u | (0x10u << 8) | ((HW_INIT_PACKET_SIZE_350 - halfNop - 2) & 0xFFu);
+    for (uint32_t i = halfNop + 1; i < HW_INIT_PACKET_SIZE_350; ++i) cmdbuf[i] = 0;
+    APS5_LOG_OUT("[GNM] DrawInitDefaultHardwareState350: cmdbuf=%p size=%u -> wrote %u dwords\n",
+                 cmdbuf, sizeInDwords, HW_INIT_PACKET_SIZE_350);
+    return HW_INIT_PACKET_SIZE_350;
 }
 
 int APS5_VABI sceGnmUpdateVsShader_stub(void* vsShaderPtr) {
